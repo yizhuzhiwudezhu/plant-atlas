@@ -29,6 +29,11 @@
       const fields = [records.get(p.id).search,titleFor(p),p.summary,...(p.tags || [])];
       if (hasTranslation(p.id)) {
         fields.push(translate(p.id, p.summary, 'summary'));
+        for (const [i, visit] of (p.observations || []).entries()) {
+          for (const field of ['title', 'location', 'text']) {
+            fields.push(translate(p.id, visit[field], `observations.${i}.${field}`));
+          }
+        }
         for (const [i,chapter] of (p.chapters || []).entries()) {
           fields.push(translate(p.id, chapter.heading, 'chapters.'+i+'.heading'), translate(p.id, chapter.text, 'chapters.'+i+'.text'));
         }

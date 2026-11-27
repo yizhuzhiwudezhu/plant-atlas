@@ -16,6 +16,7 @@ function isBilibiliProfile(record) {
 
 function videoLinkLabel(record, language = 'zh') {
   if (isBilibiliProfile(record)) return language === 'en' ? 'Bilibili profile ↗' : 'Bilibili 主页 ↗';
+  if (record.observations?.length) return language === 'en' ? '▷ Watch the first observation ↗' : '▷ 看第一次记录的视频 ↗';
   return language === 'en' ? '▷ Watch video ↗' : '▷ 看这期视频 ↗';
 }
 
@@ -33,7 +34,11 @@ function videoAccess(record, language = 'zh') {
 
 function publicationNote(record, language = 'zh') {
   const status = record.videoPublicationStatus;
-  if (status !== 'planned' && status !== 'published') return '';
+  if (status !== 'planned' && status !== 'published') {
+    if (!record.observations?.length || !record.videoPublishedDate) return '';
+    const date = [record.videoPublishedDate, record.videoPublishedTime].filter(Boolean).join(' ');
+    return `<p class="publication-note">${language === 'en' ? 'First video published' : '第一次记录的视频发布于'} ${esc(date)} (${language === 'en' ? 'Beijing time' : '北京时间'})</p>`;
+  }
   const time = status === 'planned'
     ? String(record.videoPublishedTime || '').slice(0, 5)
     : String(record.videoPublishedTime || '');
@@ -134,7 +139,44 @@ function photoButton(src, alt, cls = '') {
   const dims=size?` width="${Number(size[0])}" height="${Number(size[1])}"`:'';
   return `<button class="photo-button ${cls}" data-photo="${esc(src)}" data-caption="${esc(alt)}" aria-label="${en?'Enlarge: ':'放大：'}${esc(alt)}"><img src="${esc(src)}" alt="${esc(alt)}"${dims} loading="lazy"><span>${en?'View image':'查看大图'} ↗</span></button>`;
 }
-const searchPlants=plants.map(p=>({...p,searchText:[p.name,p.scientificName,p.id,...(p.originalVideoTitles||[]),p.videoOtherVarieties,...taxonomyRows(p).flat(),...(p.aliases||[]),p.group,...(p.tags||[]),p.summary,...p.chapters.map(c=>c.heading)].join(' ')}));
+function visitPublication(visit, plantId, en) {
+  let message = '';
+  if (visit.videoPublishedDate) {
+    const actual = [visit.videoPublishedDate, visit.videoPublishedTime].filter(Boolean).join(' ');
+    message = en ? `Video published ${actual} (Beijing time)` : `视频已于北京时间 ${actual} 发布`;
+  } else if (visit.videoPlannedAt && !visit.video) {
+    const planned = new Intl.DateTimeFormat('sv-SE', {
+      timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+    }).format(new Date(visit.videoPlannedAt));
+    message = en ? `Video scheduled for ${planned} (Beijing time)` : `视频预计于北京时间 ${planned} 发布`;
+  }
+  const video = /^https:\/\/www\.bilibili\.com\/video\/BV[a-zA-Z0-9]+\/?$/.test(visit.video || '')
+    ? `<a href="${esc(visit.video)}" data-video-archive="${esc(plantId)}" data-video-position="后续观察" target="_blank" rel="noopener noreferrer">${en ? 'Watch this visit on Bilibili' : '观看本次游记视频'} ↗</a>` : '';
+  return message || video ? `<p class="visit-publication">${[esc(message), video].filter(Boolean).join(' · ')}</p>` : '';
+}
+
+function visitSections(plant, translate) {
+  const en = Boolean(translate);
+  return (plant.observations || []).map((visit, index) => {
+    const t = (source, path) => translate ? translate(source, `observations.${index}.${path}`) : source;
+    const title = t(visit.title, 'title') || '';
+    const meta = [visit.date, t(visit.location, 'location')].filter(Boolean).map(esc).join(' · ');
+    const body = (t(visit.text, 'text') || '').split(/\n+/).filter(Boolean).map(line => `<p>${esc(line)}</p>`).join('');
+    const photos = (visit.photos || []).map((photo, i) => {
+      if (!photo.image) return '';
+      const caption = t(photo.caption, `photos.${i}.caption`);
+      return `<figure>${photoButton(photo.image, caption || title)}${caption ? `<figcaption>${esc(caption)}</figcaption>` : ''}</figure>`;
+    }).filter(Boolean);
+    const cover = photos.shift() || '';
+    return `<article ${visit.slug ? `id="${esc(visit.slug)}"` : ''} class="detail-section return-visit">
+      <p class="eyebrow">${en ? 'RETURN VISIT' : '再一次相遇'}</p><h3>${esc(title)}</h3>
+      ${meta ? `<p class="visit-meta">${meta}</p>` : ''}${visitPublication(visit, plant.id, en)}
+      ${cover ? `<div class="visit-cover">${cover}</div>` : ''}<div class="chapter-text">${body}</div>
+      ${photos.length ? `<div class="gallery">${photos.join('')}</div>` : ''}</article>`;
+  }).join('');
+}
+const searchPlants=plants.map(p=>({...p,searchText:[p.name,p.scientificName,p.id,...(p.originalVideoTitles||[]),p.videoOtherVarieties,...taxonomyRows(p).flat(),...(p.aliases||[]),p.group,...(p.tags||[]),p.summary,...p.chapters.map(c=>c.heading),...(p.observations||[]).flatMap(o=>[o.title,o.location,o.text])].join(' ')}));
 const homeTreeState=new Map();
 let homeTreeFilter='';
 function rememberHomeTree(){main.querySelectorAll('#results .taxonomy-node').forEach(n=>homeTreeState.set(n.dataset.treeKey,n.open));}
@@ -286,8 +328,8 @@ function detailPage(id) {
   document.title = `${p.name} · 一株植物的株`;
   main.innerHTML = `<div class="detail"><a class="back" href="#">← 返回首页</a><p class="breadcrumb">${detailBreadcrumb(p)}</p>
   <section class="detail-hero"><div class="detail-cover">${p.cover?photoButton(p.cover,p.coverCaption||`${p.name} · 实拍影像`):''}</div><div class="detail-heading"><div class="heading-top"><div><p class="eyebrow">${p.rank==='genus'?'属级观察档案':'物种观察档案'} · ${esc(p.archiveId||p.id)}</p><h1>${esc(p.name)}</h1></div>${videoAccess(p)}</div><p class="scientific">${scientificLabel(p)}</p><p class="class-group">类群 · ${esc(p.group)}${['cultivar','horticultural-hybrid'].includes(p.rank)?' · '+horticulturalLabel(p):''}</p><p class="detail-summary">${esc(p.summary)}</p>${activityLink(p, 'zh')}${publicationNote(p)}${p.relatedPlants?.length?`<p class="companion-shortcut">本期另有 ${p.relatedPlants.length} 个${p.video&&!isBilibiliProfile(p)?'同片对象':'观察对象'} · <a href="#plant/${p.id}/companions">${p.video&&!isBilibiliProfile(p)?'查看同片记录':'查看同篇观察'} ↗</a></p>`:''}<dl>${[['目',p.orderName,p.orderLatin],['科',p.family,p.familyLatin],['属',p.genus,p.genusLatin]].filter(([,cn,latin])=>cn||latin).map(([rank,cn,latin])=>`<div><dt>${rank}</dt><dd><span>${esc(cn)}</span>${latin?`<span class="taxon-latin">${esc(latin)}</span>`:''}</dd></div>`).join('')}${aliases.length?`<div><dt>常用名 / 别名</dt><dd>${aliases.map(esc).join('、')}</dd></div>`:''}</dl></div></section>
-  <nav class="detail-nav" aria-label="档案章节"><a href="#plant/${p.id}/notes">观察笔记 <small>${p.chapters.length}</small></a>${photos.length?`<a href="#plant/${p.id}/photos">实拍影像 <small>${photos.length}</small></a>`:''}${p.drawings.length?`<a href="#plant/${p.id}/drawings">自然手绘 <small>${p.drawings.length}</small></a>`:''}<a href="#plant/${p.id}/taxonomy">分类</a><a href="#plant/${p.id}/sources">资料来源</a></nav>
-  <div class="detail-columns"><div><section id="notes" class="detail-section"><p class="eyebrow">FIELD NOTES / 观察笔记</p><h2>一起认识它</h2>${p.contentStatus==='preparing'?'<p class="preparing-notes">观察笔记正在整理。</p>':''}${p.chapters.map((c,i)=>`<article class="story-chapter ${c.image ? 'with-image' : 'text-only'}"><div class="story-copy"><div class="chapter-title"><span>${String(i+1).padStart(2,'0')}</span><h3>${esc(c.heading)}</h3></div><div class="chapter-text">${paragraphs(c.text)}</div></div>${c.image?`<figure>${photoButton(c.image, c.caption || `${p.name} · ${c.heading}`)}${c.caption?`<figcaption>${esc(c.caption)}</figcaption>`:''}</figure>`:''}</article>`).join('')}${p.observations.length?`<h3 class="record-title">再一次相遇</h3>${p.observations.map(o=>`<article class="observation">${o.date||o.location?`<p class="observation-meta">${[o.date,o.location].filter(Boolean).map(esc).join(' · ')}</p>`:''}<h3>${esc(o.title)}</h3>${paragraphs(o.text)}</article>`).join('')}`:''}</section>
+  <nav class="detail-nav" aria-label="档案章节">${p.observations.filter(o=>o.slug).map(o=>`<a href="#plant/${esc(p.id)}/${esc(o.slug)}">${esc(o.title)}</a>`).join('')}<a href="#plant/${p.id}/notes">观察笔记 <small>${p.chapters.length}</small></a>${photos.length?`<a href="#plant/${p.id}/photos">实拍影像 <small>${photos.length}</small></a>`:''}${p.drawings.length?`<a href="#plant/${p.id}/drawings">自然手绘 <small>${p.drawings.length}</small></a>`:''}<a href="#plant/${p.id}/taxonomy">分类</a><a href="#plant/${p.id}/sources">资料来源</a></nav>
+  <div class="detail-columns"><div>${visitSections(p)}<section id="notes" class="detail-section"><p class="eyebrow">FIELD NOTES / 观察笔记</p><h2>${p.observations.length?'第一次记录':'一起认识它'}</h2>${p.contentStatus==='preparing'?'<p class="preparing-notes">观察笔记正在整理。</p>':''}${p.chapters.map((c,i)=>`<article class="story-chapter ${c.image ? 'with-image' : 'text-only'}"><div class="story-copy"><div class="chapter-title"><span>${String(i+1).padStart(2,'0')}</span><h3>${esc(c.heading)}</h3></div><div class="chapter-text">${paragraphs(c.text)}</div></div>${c.image?`<figure>${photoButton(c.image, c.caption || `${p.name} · ${c.heading}`)}${c.caption?`<figcaption>${esc(c.caption)}</figcaption>`:''}</figure>`:''}</article>`).join('')}</section>
   ${photos.length?`<section id="photos" class="detail-section"><p class="eyebrow">IN THE FIELD / 实拍影像</p><h2>再多看几眼 <span>${photos.length}</span></h2><div class="gallery">${photos.map(photo=>`<figure>${photoButton(photo.image,photo.caption||p.name)}${photo.caption?`<figcaption>${esc(photo.caption)}</figcaption>`:''}</figure>`).join('')}</div></section>`:''}
   ${p.drawings.length?`<section id="drawings" class="detail-section"><p class="eyebrow">NATURE SKETCHES / 自然手绘</p><h2>用画笔，再认识一次</h2><div class="sketches">${p.drawings.map((d,i)=>`<figure>${photoButton(d.image,d.caption || `${p.name} · 手绘 ${i+1}`)}${d.caption?`<figcaption>${esc(d.caption)}</figcaption>`:''}</figure>`).join('')}</div></section>`:''}
   ${taxonomySection(p)}${companionSection(p)}
@@ -387,7 +429,10 @@ function route() {
       main.focus({preventScroll:true});
     }
     window.AtlasAnalytics?.species(id);
-    if (parts[2]) document.getElementById(parts[2])?.scrollIntoView({behavior:'smooth'});
+    if (parts[2]) {
+      const target = document.getElementById(parts[2]);
+      target?.scrollIntoView({behavior: target.classList.contains('return-visit') ? 'instant' : 'smooth'});
+    }
   } else {
     currentId=null;
     if(en)FieldLanguages.index(main,plants); else indexPage();

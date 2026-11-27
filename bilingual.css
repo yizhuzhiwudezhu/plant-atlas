@@ -83,3 +83,36 @@ html[lang="en"] .topbar .brand{letter-spacing:0}
   line-height: 1.7;
   margin: 8px 0 14px;
 }
+
+.return-visit {
+  scroll-margin-top: 1rem;
+}
+.return-visit > h3 {
+  font: inherit;
+  font-size: clamp(1.5rem, 4vw, 2.1rem);
+  line-height: 1.35;
+  margin: .35rem 0 .6rem;
+  color: var(--green);
+}
+.return-visit .visit-meta, .return-visit .visit-publication {
+  margin: .3rem 0;
+  color: var(--muted);
+  font-size: .9rem;
+}
+.visit-publication a {
+  text-decoration: underline;
+}
+.visit-cover {
+  margin: 1.2rem 0;
+}
+.visit-cover figure {
+  margin: 0;
+}
+.visit-cover img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.return-visit .gallery {
+  margin: 1.4rem 0 0;
+}

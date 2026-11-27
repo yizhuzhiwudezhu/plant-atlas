@@ -24,7 +24,7 @@ window.FieldLanguages = (() => {
       const displayed=[p.summary,p.coverCaption,p.classificationDisplayNote||p.taxonomyNote,p.taxonomyTranslation,p.sourceText,p.horticulturalSource?.scope,
         ...(p.chapters||[]).flatMap(x=>[x.heading,x.text,x.caption]),...(p.photos||[]).map(x=>x.caption),
         ...(p.drawings||[]).map(x=>x.caption),...(p.references||[]).map(x=>x.title),
-        ...(p.observations||[]).flatMap(x=>[x.title,x.text,x.location]),
+        ...(p.observations||[]).flatMap(x=>[x.title,x.text,x.location,...(x.photos||[]).map(photo=>photo.caption)]),
         companions.length?p.companionIntro:p.videoOtherVarieties,
         ...companions.flatMap(x=>[x.note,x.identificationStatus])];
       if(displayed.every(s=>!s||!cjk.test(s)||(typeof table[s]==='string' && table[s].trim() && table[s]!==s)))complete.add(id);
@@ -133,7 +133,7 @@ window.FieldLanguages = (() => {
       ${horticulture?`<p>Horticultural name: ${esc(p.horticulturalName||p.scientificName)} · ${anchor(horticulture.url,'Name source')}${horticulture.scope?' · '+esc(t(horticulture.scope,'horticulturalSource.scope')):''}</p>`:''}
       ${refs.length?`<h3>References</h3><ol class="references">${refs.map((r,i)=>`<li>${anchor(r.url,t(r.title,'references.'+i+'.title'))}${r.author||r.year?`<span>${[r.author,r.year].filter(Boolean).map(esc).join(' · ')}</span>`:''}${t(r.title,'references.'+i+'.title')!==r.title?`<details><summary>Original title</summary><span lang="zh-CN">${esc(r.title)}</span></details>`:''}</li>`).join('')}</ol>`:''}
       <h3>Images and field notes</h3><p>${esc(full?t(p.sourceText,'sourceText'):'The materials were compiled from the video and the author’s manuscript.')}
-      ${p.video ? anchor(p.video,isBilibiliProfile(p)?'Bilibili profile':'Watch the video (Chinese)',`data-video-archive="${esc(p.id)}" data-video-position="资料来源"`) : ''}</p></section>`;
+      ${p.video ? anchor(p.video,isBilibiliProfile(p)?'Bilibili profile':p.observations?.length?'Watch the first observation (Chinese)':'Watch the video (Chinese)',`data-video-archive="${esc(p.id)}" data-video-position="资料来源"`) : ''}</p></section>`;
   }
   function detail(main,p) {
     if(!p){document.title='Record not found';main.innerHTML='<div class="empty"><h1>Record not found</h1><a href="#">Return to the index</a></div>';return;}
@@ -144,7 +144,8 @@ window.FieldLanguages = (() => {
     const used=new Set([p.cover,...p.chapters.map(c=>c.image)]);
     const photos=full?p.photos.filter(x=>{if(!x.image||used.has(x.image))return false;used.add(x.image);return true;}):[];
     const drawings=full?p.drawings:[];
-    const sections=[['notes','Field notes',full?p.chapters.length:null],...(photos.length?[['photos','Photographs',photos.length]]:[]),
+    const visits=(p.observations||[]).flatMap((o,i)=>full&&o.slug?[[o.slug,t(o.title,'observations.'+i+'.title'),null]]:[]);
+    const sections=[...visits,['notes','Field notes',full?p.chapters.length:null],...(photos.length?[['photos','Photographs',photos.length]]:[]),
       ...(drawings.length?[['drawings','Drawings',drawings.length]]:[]),['taxonomy','Taxonomy',null],
       ...(full&&(p.relatedPlants?.length||p.videoOtherVarieties)?[['companions',p.video && !isBilibiliProfile(p) ? 'Also in this video' : 'Also in this observation',null]]:[]),['sources','Sources',null]];
     const chineseURL=languageURL('zh');chineseURL.hash='plant/'+encodeURIComponent(p.id)+'/notes';
@@ -160,11 +161,10 @@ window.FieldLanguages = (() => {
       ${publicationNote(p, 'en')}
       <dl>${[['Order',p.orderLatin],['Family',p.familyLatin],['Genus',p.genusLatin],[p.videoPublicationStatus==='planned'?'Planned video date':'Video date',p.videoPublishedDate]].filter(x=>x[1]).map(([a,b])=>`<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('')}
       ${full&&p.aliases?.some(a=>a!==p.name&&a!==p.speciesLatin&&a!==p.scientificName)?`<div><dt>Other names in the source</dt><dd>${p.aliases.filter(a=>a!==p.name&&a!==p.speciesLatin&&a!==p.scientificName).map(a=>esc(featured.has(p.id)?t(a):a)).join(', ')}</dd></div>`:''}</dl></div></section>
-      <nav class="detail-nav" aria-label="Record sections">${sections.map(([id,label,n])=>`<a href="#plant/${esc(p.id)}/${id}">${label}${n!==null?` <small>${n}</small>`:''}</a>`).join('')}</nav>
-      <div class="detail-columns"><div><section id="notes" class="detail-section"><p class="eyebrow">FIELD NOTES</p><h2>${full ? (genusRecord ? 'Meet this genus' : 'Meet this species') : 'Read the original observation'}</h2>
+      <nav class="detail-nav" aria-label="Record sections">${sections.map(([id,label,n])=>`<a href="#plant/${esc(p.id)}/${esc(id)}">${esc(label)}${n!==null?` <small>${n}</small>`:''}</a>`).join('')}</nav>
+      <div class="detail-columns"><div>${full?visitSections(p,t):''}<section id="notes" class="detail-section"><p class="eyebrow">FIELD NOTES</p><h2>${full ? (p.observations?.length ? 'First observation' : genusRecord ? 'Meet this genus' : 'Meet this species') : 'Read the original observation'}</h2>
       ${full?`<p class="translation-credit">Translated from the author’s field notes. <a href="${esc(chineseURL.href)}" data-read-zh>Read the Chinese original</a></p>`:''}
-      ${full?p.chapters.map((c,i)=>`<article class="story-chapter ${c.image?'with-image':'text-only'}" id="chapter-${i+1}"><div class="story-copy"><div class="chapter-title"><span>${String(i+1).padStart(2,'0')}</span><h3>${esc(t(c.heading,'chapters.'+i+'.heading'))}</h3></div><div class="chapter-text">${paragraphs(c.text,'chapters.'+i+'.text')}</div></div>${c.image?figure(c.image,t(c.caption,'chapters.'+i+'.caption')||t(c.heading,'chapters.'+i+'.heading')):''}</article>`).join('')+
-        (p.observations||[]).map((o,i)=>`<article class="observation"><p>${esc(o.date||'')} ${esc(t(o.location,'observations.'+i+'.location'))}</p><h3>${esc(t(o.title,'observations.'+i+'.title'))}</h3>${paragraphs(o.text,'observations.'+i+'.text')}</article>`).join(''):
+      ${full?p.chapters.map((c,i)=>`<article class="story-chapter ${c.image?'with-image':'text-only'}" id="chapter-${i+1}"><div class="story-copy"><div class="chapter-title"><span>${String(i+1).padStart(2,'0')}</span><h3>${esc(t(c.heading,'chapters.'+i+'.heading'))}</h3></div><div class="chapter-text">${paragraphs(c.text,'chapters.'+i+'.text')}</div></div>${c.image?figure(c.image,t(c.caption,'chapters.'+i+'.caption')||t(c.heading,'chapters.'+i+'.heading')):''}</article>`).join(''):
         `<p class="language-notice">The field notes, photographs and drawings for this record are available in the Chinese edition. <a href="${esc(chineseURL.href)}" data-read-zh>Read in Chinese ↗</a></p>`}</section>
       ${photos.length?`<section id="photos" class="detail-section"><h2>Field photographs</h2><div class="gallery">${photos.map(x=>figure(x.image,t(x.caption,'photos.'+p.photos.indexOf(x)+'.caption')||title)).join('')}</div></section>`:''}
       ${drawings.length?`<section id="drawings" class="detail-section"><h2>Nature sketches</h2><div class="sketches">${drawings.map((x,i)=>figure(x.image,t(x.caption,'drawings.'+i+'.caption')||'Nature sketch '+(i+1))).join('')}</div></section>`:''}
