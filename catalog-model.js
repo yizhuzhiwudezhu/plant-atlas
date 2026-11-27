@@ -22,10 +22,27 @@
   if(!terms.length)return [];
   return (p.relatedPlants||[]).filter(o=>terms.some(t=>[o.name,o.scientific,...(o.cultivars||[]).flatMap(c=>[c.name,c.scientific])].join(' ').toLowerCase().includes(t))).map(o=>o.name);
  }
+ function visitCompanions(p, translations = {}) {
+  return (p.observations || []).flatMap((visit, i) => {
+   const path = 'observations.' + i;
+   return (visit.relatedPlants || []).map((item, j) => ({
+    name: item.name || '', scientific: item.scientific || '',
+    english: translations[path + '.relatedPlants.' + j + '.name'] || '',
+    visitTitle: translations[path + '.title'] || visit.title || '',
+    visitSlug: visit.slug || ''
+   }));
+  });
+ }
+ function resultHref(p, matches) {
+  const href = '#plant/' + encodeURIComponent(p.id);
+  const slug = matches[0]?.visitSlug;
+  return slug && matches.every(item => item.visitSlug === slug)
+   ? href + '/' + encodeURIComponent(slug) + '-companions' : href;
+ }
  function recommendations(items,p){
   const all=sort(items,'oldest'),at=all.findIndex(x=>x.id===p.id);
   return [...all.slice(0,at).reverse(),...all.slice(at+1)].slice(0,3);
  }
- root.CatalogModel={sort,companions,recommendations};
+ root.CatalogModel={sort,companions,visitCompanions,resultHref,recommendations};
  if(typeof module!=='undefined')module.exports=root.CatalogModel;
 })(typeof window!=='undefined'?window:globalThis);

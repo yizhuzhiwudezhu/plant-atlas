@@ -4,7 +4,23 @@ const state = { query: '', kingdom: '', group: '', subclass: '', order: '', fami
 const Home = window.HomeModel;
 try{state.mobileLayout=localStorage.getItem("mobile-card-layout")||"double";}catch{}
 const Catalog=window.CatalogModel;
-function companionHint(p,q){const names=Catalog.companions(p,q);return names.length?`<small class="companion-hit">${names.map(esc).join("、")} · 在${esc(p.name)}${p.video&&!isBilibiliProfile(p)?'档案的视频中':'的观察笔记中'}提及</small>`:"";}
+function visitKeywords(p) {
+  return Catalog.visitCompanions(p).flatMap(item => [item.name, item.scientific]);
+}
+function companionResult(p, query) {
+  const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const original = Catalog.companions(p, query);
+  const visits = terms.length ? Catalog.visitCompanions(p).filter(item =>
+    terms.some(term => [item.name, item.scientific].join(' ').toLowerCase().includes(term))) : [];
+  const hints = [];
+  if (original.length) {
+    const source = p.video && !isBilibiliProfile(p) ? '档案的视频中' : '的观察笔记中';
+    hints.push(original.map(esc).join('、') + ' · 在' + esc(p.name) + source + '提及');
+  }
+  for (const item of visits) hints.push(esc(item.name) + ' · 见《' + esc(item.visitTitle) + '》');
+  return {href: original.length ? link(p) : Catalog.resultHref(p, visits),
+    hint: hints.map(text => '<small class="companion-hit">' + text + '</small>').join('')};
+}
 const main = document.querySelector('main');
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const link = p => `#plant/${encodeURIComponent(p.id)}`;
@@ -120,8 +136,12 @@ function taxonomyTree(items,openThrough=3,query='',filters={},sortMode='name',di
     const byName=(a.row[2]||a.row[3]).localeCompare(b.row[2]||b.row[3],'zh-Hans-CN-u-co-pinyin',{numeric:true})||(a.row[3]||'').localeCompare(b.row[3]||'');
     return ((sortMode==='count'?a.count-b.count:0)||byName)*(direction==='desc'?-1:1);
   }
-  for(const p of items){let node=root;const rows=[...taxonomyRows(p).filter(r=>r[0]!=='种'),['种','Species',p.name,p.scientificName]];const selectedRanks={'界':'kingdom','亚纲':'subclass','目':'order','科':'family','属':'genus'};const selectedDepth=rows.reduce((last,row,i)=>filters[selectedRanks[row[0]]]?i:last,-1);const target=Math.max(Home.searchDepth(rows,query,[p.scientificName,...(p.aliases||[]),...(p.relatedPlants||[]).flatMap(o=>[o.name,o.scientific])]),selectedDepth);rows.forEach((row,depth)=>{const key=row[0]+':'+(row[3]||row[2])+(depth===rows.length-1?':'+p.id:'');if(!node.children.has(key))node.children.set(key,{row,children:new Map(),count:0,searchOpen:false,filterHit:false});node=node.children.get(key);node.count++;const matchers={'界':['kingdom',Home.kingdomKey],'亚纲':['subclass',Home.subclassKey],'目':['order',Home.orderKey],'科':['family',Home.familyKey],'属':['genus',Home.genusKey]};const matcher=matchers[row[0]];if(matcher&&filters[matcher[0]]&&filters[matcher[0]]===matcher[1](p))node.filterHit=true;if(depth<target)node.searchOpen=true;});node.plant=p;}
-  function render(node,depth=0,path=''){return [...node.children.values()].sort(compareNodes).map(n=>n.plant?`<a class="taxonomy-leaf" href="${link(n.plant)}"><span>${taxonHighlight(n.plant.name,query)}</span><i>${taxonHighlight(n.row[3],query)}</i><span>↗</span>${companionHint(n.plant,query)}</a>`:`<details class="taxonomy-node" data-tree-key="${esc(path+'/'+n.row[0]+':'+(n.row[3]||n.row[2]))}" ${(query.trim()?n.searchOpen:depth<openThrough)?'open':''}><summary><span>${taxonHighlight(n.row[2]||n.row[3],query,n.filterHit)}</span><i class="tree-latin">${taxonHighlight(n.row[3],query,n.filterHit)}</i><small>${esc(n.row[0])} · ${n.count} 个档案</small></summary><div>${render(n,depth+1,path+'/'+n.row[0]+':'+(n.row[3]||n.row[2]))}</div></details>`).join('');}
+  for(const p of items){let node=root;const rows=[...taxonomyRows(p).filter(r=>r[0]!=='种'),['种','Species',p.name,p.scientificName]];const selectedRanks={'界':'kingdom','亚纲':'subclass','目':'order','科':'family','属':'genus'};const selectedDepth=rows.reduce((last,row,i)=>filters[selectedRanks[row[0]]]?i:last,-1);const target=Math.max(Home.searchDepth(rows,query,[p.scientificName,...(p.aliases||[]),...(p.relatedPlants||[]).flatMap(o=>[o.name,o.scientific]),...visitKeywords(p)]),selectedDepth);rows.forEach((row,depth)=>{const key=row[0]+':'+(row[3]||row[2])+(depth===rows.length-1?':'+p.id:'');if(!node.children.has(key))node.children.set(key,{row,children:new Map(),count:0,searchOpen:false,filterHit:false});node=node.children.get(key);node.count++;const matchers={'界':['kingdom',Home.kingdomKey],'亚纲':['subclass',Home.subclassKey],'目':['order',Home.orderKey],'科':['family',Home.familyKey],'属':['genus',Home.genusKey]};const matcher=matchers[row[0]];if(matcher&&filters[matcher[0]]&&filters[matcher[0]]===matcher[1](p))node.filterHit=true;if(depth<target)node.searchOpen=true;});node.plant=p;}
+  function leaf(n) {
+    const result = companionResult(n.plant, query);
+    return `<a class="taxonomy-leaf" href="${result.href}"><span>${taxonHighlight(n.plant.name,query)}</span><i>${taxonHighlight(n.row[3],query)}</i><span>↗</span>${result.hint}</a>`;
+  }
+  function render(node,depth=0,path=''){return [...node.children.values()].sort(compareNodes).map(n=>n.plant?leaf(n):`<details class="taxonomy-node" data-tree-key="${esc(path+'/'+n.row[0]+':'+(n.row[3]||n.row[2]))}" ${(query.trim()?n.searchOpen:depth<openThrough)?'open':''}><summary><span>${taxonHighlight(n.row[2]||n.row[3],query,n.filterHit)}</span><i class="tree-latin">${taxonHighlight(n.row[3],query,n.filterHit)}</i><small>${esc(n.row[0])} · ${n.count} 个档案</small></summary><div>${render(n,depth+1,path+'/'+n.row[0]+':'+(n.row[3]||n.row[2]))}</div></details>`).join('');}
   return `<div class="taxonomy-tree">${render(root)}</div>`;
 }
 function taxonomyCitation(p) {
@@ -156,6 +176,22 @@ function visitPublication(visit, plantId, en) {
   return message || video ? `<p class="visit-publication">${[esc(message), video].filter(Boolean).join(' · ')}</p>` : '';
 }
 
+function visitCompanions(visit, plant, translate, en) {
+  const objects = visit.relatedPlants || [];
+  if (!objects.length) return '';
+  const cards = objects.map((item, i) => {
+    const name = translate(item.name, `relatedPlants.${i}.name`);
+    const note = translate(item.note, `relatedPlants.${i}.note`);
+    const archive = item.archiveId && plants.find(p => p.id === item.archiveId && p.id !== plant.id);
+    return `<article><h4>${esc(name)}</h4>
+      ${item.scientific ? `<p class="companion-scientific" lang="la">${esc(item.scientific)}</p>` : ''}
+      ${note ? `<p>${esc(note)}</p>` : ''}
+      ${archive ? `<a class="companion-archive" href="${link(archive)}">${en ? 'Read the species record' : '查看独立档案'} ↗</a>` : ''}</article>`;
+  }).join('');
+  return `<section class="companion-section visit-companions" ${visit.slug ? `id="${esc(visit.slug)}-companions"` : ''}>
+    <h3>${en ? 'Other plants on this visit' : '这一期，还看到了它们'}</h3><div class="companion-list">${cards}</div></section>`;
+}
+
 function visitSections(plant, translate) {
   const en = Boolean(translate);
   return (plant.observations || []).map((visit, index) => {
@@ -169,14 +205,17 @@ function visitSections(plant, translate) {
       return `<figure>${photoButton(photo.image, caption || title)}${caption ? `<figcaption>${esc(caption)}</figcaption>` : ''}</figure>`;
     }).filter(Boolean);
     const cover = photos.shift() || '';
+    const count = visit.relatedPlants?.length || 0;
+    const shortcut = count && visit.slug ? `<p class="companion-shortcut"><a href="${link(plant)}/${esc(visit.slug)}-companions">${en ? `Other plants on this visit (${count})` : `查看本次游记的 ${count} 种同行植物`} ↓</a></p>` : '';
     return `<article ${visit.slug ? `id="${esc(visit.slug)}"` : ''} class="detail-section return-visit">
       <p class="eyebrow">${en ? 'RETURN VISIT' : '再一次相遇'}</p><h3>${esc(title)}</h3>
-      ${meta ? `<p class="visit-meta">${meta}</p>` : ''}${visitPublication(visit, plant.id, en)}
+      ${meta ? `<p class="visit-meta">${meta}</p>` : ''}${visitPublication(visit, plant.id, en)}${shortcut}
       ${cover ? `<div class="visit-cover">${cover}</div>` : ''}<div class="chapter-text">${body}</div>
+      ${visitCompanions(visit, plant, t, en)}
       ${photos.length ? `<div class="gallery">${photos.join('')}</div>` : ''}</article>`;
   }).join('');
 }
-const searchPlants=plants.map(p=>({...p,searchText:[p.name,p.scientificName,p.id,...(p.originalVideoTitles||[]),p.videoOtherVarieties,...taxonomyRows(p).flat(),...(p.aliases||[]),p.group,...(p.tags||[]),p.summary,...p.chapters.map(c=>c.heading),...(p.observations||[]).flatMap(o=>[o.title,o.location,o.text])].join(' ')}));
+const searchPlants=plants.map(p=>({...p,searchText:[p.name,p.scientificName,p.id,...(p.originalVideoTitles||[]),p.videoOtherVarieties,...taxonomyRows(p).flat(),...(p.aliases||[]),p.group,...(p.tags||[]),p.summary,...p.chapters.map(c=>c.heading),...visitKeywords(p),...(p.observations||[]).flatMap(o=>[o.title,o.location,o.text])].join(' ')}));
 const homeTreeState=new Map();
 let homeTreeFilter='';
 function rememberHomeTree(){main.querySelectorAll('#results .taxonomy-node').forEach(n=>homeTreeState.set(n.dataset.treeKey,n.open));}
@@ -273,7 +312,8 @@ function rankOptions(rank) {
   select.innerHTML=`<option value="">全部${rank==='group'?'类群':rank==='subclass'?'亚纲':rank==='order'?'目':rank==='family'?'科':'属'}（${options.length}）</option>${matches.map(o=>`<option value="${esc(o.key)}">${esc(o.name)} · ${o.count}</option>`).join('')}${query&&!matches.length?'<option disabled>没有匹配项</option>':''}`;select.value=state[rank];
 }
 function catalogCard(p) {
-  return `<a class="plant-card" href="${link(p)}"><div class="card-image"><img src="${esc(p.cover)}" alt="${esc(p.name)}实拍" loading="lazy"><span class="image-label">${esc(p.group)}</span>${p.drawings.length?'<span class="drawing-label">附手绘</span>':''}</div><div class="card-body">${companionHint(p,state.query)}<p class="card-family">${[p.orderName,p.family,p.genus].filter(Boolean).map(esc).join(' <span>/</span> ')}</p><h3>${esc(p.name)}<span aria-hidden="true">↗</span></h3><p class="latin">${scientificLabel(p)}</p><p class="card-description">${esc(p.summary)}</p><div class="tags">${p.tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div></div></a>`;
+  const result = companionResult(p, state.query);
+  return `<a class="plant-card" href="${result.href}"><div class="card-image"><img src="${esc(p.cover)}" alt="${esc(p.name)}实拍" loading="lazy"><span class="image-label">${esc(p.group)}</span>${p.drawings.length?'<span class="drawing-label">附手绘</span>':''}</div><div class="card-body">${result.hint}<p class="card-family">${[p.orderName,p.family,p.genus].filter(Boolean).map(esc).join(' <span>/</span> ')}</p><h3>${esc(p.name)}<span aria-hidden="true">↗</span></h3><p class="latin">${scientificLabel(p)}</p><p class="card-description">${esc(p.summary)}</p><div class="tags">${p.tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div></div></a>`;
 }
 function results(append=false) {
   rememberHomeTree();
@@ -347,7 +387,7 @@ function classificationPage() {
   main.innerHTML = `<section class="classification-intro classification-compact"><p class="eyebrow">CLASSIFICATION / 分类查找</p></section>
   <section class="classification-database database-compact" aria-label="物种分类数据库"><p>目前收录 ${plants.length} 个物种档案：${plants.filter(p=>p.kingdom!=='真菌界').length} 种植物、${plants.filter(p=>p.kingdom==='真菌界').length} 种真菌。</p><form class="search" role="search"><span aria-hidden="true">⌕</span><label class="sr-only" for="taxonomy-search">搜索分类数据库</label><input id="taxonomy-search" type="search" placeholder="搜索中文名、科学名称或任意分类等级…" autocomplete="off"></form><div class="database-actions"><span id="taxonomy-count" role="status" aria-live="polite"></span><button id="expand-taxonomy">全部展开</button><button id="collapse-taxonomy">全部收起</button><a href="taxonomy.json" download>下载 JSON</a><a href="plant-taxonomy.sqlite" download>下载 SQLite</a><a href="plant-taxonomy.csv" download>下载 CSV</a></div><div id="taxonomy-results"></div></section><section class="classification-source"><p>采用英国皇家植物园邱园 <a href="https://powo.science.kew.org/about-wcvp" target="_blank" rel="noopener noreferrer">POWO / WCVP</a> 的植物分类记录；真菌采用 <a href="https://www.speciesfungorum.org/" target="_blank" rel="noopener noreferrer">Species Fungorum</a>；海葡萄等藻类记录参考 <a href="https://www.marinespecies.org/" target="_blank" rel="noopener noreferrer">WoRMS</a> / <a href="https://www.algaebase.org/" target="_blank" rel="noopener noreferrer">AlgaeBase</a>。</p><p>界、门、纲、亚纲、目、科、属、种，按所链接记录保留科学名称和等级。中文名称是辅助对照；另补充类群作为辅助。</p></section>`;
   const input=main.querySelector('#taxonomy-search');
-  function renderDatabase(){const terms=input.value.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);const items=plants.filter(p=>terms.every(t=>[p.name,p.scientificName,p.group,p.id,...p.aliases,...(p.originalVideoTitles||[]),p.videoOtherVarieties,...taxonomyRows(p).flat()].join(' ').toLocaleLowerCase().includes(t)));main.querySelector('#taxonomy-count').textContent=`${items.length} / ${plants.length} 个物种档案`;main.querySelector('#taxonomy-results').innerHTML=items.length?taxonomyTree(items,1,input.value):'<p class="empty">没有找到匹配的物种，试试名称或科属。</p>';}
+  function renderDatabase(){const terms=input.value.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);const items=plants.filter(p=>terms.every(t=>[p.name,p.scientificName,p.group,p.id,...p.aliases,...(p.originalVideoTitles||[]),p.videoOtherVarieties,...visitKeywords(p),...taxonomyRows(p).flat()].join(' ').toLocaleLowerCase().includes(t)));main.querySelector('#taxonomy-count').textContent=`${items.length} / ${plants.length} 个物种档案`;main.querySelector('#taxonomy-results').innerHTML=items.length?taxonomyTree(items,1,input.value):'<p class="empty">没有找到匹配的物种，试试名称或科属。</p>';}
   main.querySelector('form').addEventListener('submit',e=>e.preventDefault());input.addEventListener('input',renderDatabase);
   main.querySelector('#expand-taxonomy').addEventListener('click',()=>main.querySelectorAll('.taxonomy-node').forEach(n=>n.open=true));main.querySelector('#collapse-taxonomy').addEventListener('click',()=>main.querySelectorAll('.taxonomy-node').forEach(n=>n.open=false));renderDatabase();
 }
@@ -431,7 +471,7 @@ function route() {
     window.AtlasAnalytics?.species(id);
     if (parts[2]) {
       const target = document.getElementById(parts[2]);
-      target?.scrollIntoView({behavior: target.classList.contains('return-visit') ? 'instant' : 'smooth'});
+      target?.scrollIntoView({behavior: target.closest('.return-visit') ? 'instant' : 'smooth'});
     }
   } else {
     currentId=null;

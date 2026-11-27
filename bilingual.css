@@ -108,11 +108,25 @@ html[lang="en"] .topbar .brand{letter-spacing:0}
 .visit-cover figure {
   margin: 0;
 }
+.visit-cover .photo-button {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+}
 .visit-cover img {
   display: block;
   width: 100%;
-  height: auto;
+  height: 100%;
+  object-fit: contain;
 }
 .return-visit .gallery {
   margin: 1.4rem 0 0;
+}
+.visit-companions {
+  margin: 2rem 0;
+  scroll-margin-top: 1rem;
+}
+.visit-companions .companion-list h4 {
+  margin: 0 0 .5rem;
+  font-size: 1.15rem;
+  font-weight: 500;
 }

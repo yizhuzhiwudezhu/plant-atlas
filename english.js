@@ -24,7 +24,8 @@ window.FieldLanguages = (() => {
       const displayed=[p.summary,p.coverCaption,p.classificationDisplayNote||p.taxonomyNote,p.taxonomyTranslation,p.sourceText,p.horticulturalSource?.scope,
         ...(p.chapters||[]).flatMap(x=>[x.heading,x.text,x.caption]),...(p.photos||[]).map(x=>x.caption),
         ...(p.drawings||[]).map(x=>x.caption),...(p.references||[]).map(x=>x.title),
-        ...(p.observations||[]).flatMap(x=>[x.title,x.text,x.location,...(x.photos||[]).map(photo=>photo.caption)]),
+        ...(p.observations||[]).flatMap(x=>[x.title,x.text,x.location,...(x.photos||[]).map(photo=>photo.caption),
+          ...(x.relatedPlants||[]).flatMap(item=>[item.name,item.note])]),
         companions.length?p.companionIntro:p.videoOtherVarieties,
         ...companions.flatMap(x=>[x.note,x.identificationStatus])];
       if(displayed.every(s=>!s||!cjk.test(s)||(typeof table[s]==='string' && table[s].trim() && table[s]!==s)))complete.add(id);

@@ -60,6 +60,7 @@
     const names = distinct([p.name,table[p.name],p.scientificName,p.acceptedScientificName,...(p.aliases||[])]);
     const related = (p.relatedPlants||[]).flatMap(o => [o,...(o.cultivars||[])])
       .map(o => ({name:o.name||'',scientific:o.scientific||'',english:table[o.name]||''}));
+    related.push(...window.CatalogModel.visitCompanions(p, window.EnglishRecordFields?.[p.id]));
     const formal = [...(p.ranks||[]), ...(p.additionalRanks||[])].filter(r => r.scientific);
     // The last item in the tree represents a video. Show a formal species or variety
     // above it when the video documents a distinct cultivar or infraspecific name.
@@ -115,12 +116,16 @@
     function leaf(r) {
       const p=r.p;
       const hints=[];
+      const matches=[];
       if (terms.length) {
         for (const o of r.related) {
           const values=distinct([o.name,o.scientific]);
           if (!o.name || !terms.some(term=>joined([...values,o.english]).includes(term))) continue;
+          matches.push(o);
           if (o.english && o.english!==o.name) values.push(o.english);
-          hints.push((p.video&&!/^https:\/\/space\.bilibili\.com\//.test(p.video)?'Also featured in this video: ':'Also in these field notes: ')+values.map(v=>marked(v,terms)).join(' · '));
+          const source = o.visitTitle ? 'Also in “' + escape(o.visitTitle) + '”'
+            : p.video&&!/^https:\/\/space\.bilibili\.com\//.test(p.video) ? 'Also featured in this video' : 'Also in these field notes';
+          hints.push(source + ': ' + values.map(v=>marked(v,terms)).join(' · '));
         }
         const aliases=r.names.filter(n=>n!==p.name && n!==p.scientificName && terms.some(term=>normalize(n).includes(term)));
         if (aliases.length) hints.push('Matching name: '+distinct(aliases).map(n=>marked(n,terms)).join(' · '));
@@ -131,7 +136,7 @@
           hints.push('Group: '+distinct([r.group,p.group]).map(v=>marked(v,terms)).join(' · '));
         }
       }
-      return `<a class="taxonomy-leaf" href="#plant/${encodeURIComponent(p.id)}"><span>${marked(p.scientificName||p.name,terms)}</span>
+      return `<a class="taxonomy-leaf" href="${window.CatalogModel.resultHref(p, matches)}"><span>${marked(p.scientificName||p.name,terms)}</span>
         <small lang="zh-CN">${marked(p.name,terms)}</small><span aria-hidden="true">↗</span>
         ${distinct(hints).map(h=>'<small class="companion-hit">'+h+'</small>').join('')}</a>`;
     }
