@@ -17,9 +17,9 @@ Follow field observations of plants and fungi through photographs, notes, drawin
 
 ## 独立小游戏 · Standalone games
 
-作者觉得《睡莲的授粉时差》1.0 更好玩，所以选它作为默认版本。2.0 增加了动画旁白、配乐和五档难度，也可直接游玩。[打开睡莲 1.0](https://yizhuzhiwudezhu.github.io/plant-atlas/games/waterlily/) · [打开睡莲 2.0](https://yizhuzhiwudezhu.github.io/plant-atlas/games/waterlily/2.0/)
+作者觉得《睡莲的授粉时差》1.0 更好玩，选用这一版公开发布。[打开睡莲 1.0](https://yizhuzhiwudezhu.github.io/plant-atlas/games/waterlily/)
 
-The creator prefers how version 1.0 plays, so it opens by default. Version 2.0 adds narration, music and five difficulty levels. Both standalone editions are in Chinese.
+The creator prefers how version 1.0 plays and chose it for the public release. The standalone game is in Chinese.
 
 《蕨间弹射》3.2.1 包含孢子弹射机制短片、五对五回合制对战和配乐《光点》。Watch the short film and play a five-on-five match in Chinese. [打开蕨间弹射 · Play Fern Catapult](https://yizhuzhiwudezhu.github.io/plant-atlas/games/fern-catapult/)
 
