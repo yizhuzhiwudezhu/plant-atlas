@@ -45,9 +45,14 @@ function publicationNote(record, language = 'zh') {
 }
 
 function activityLink(record, language) {
+  if (record.id === 'adiantum-flabellulatum') {
+    const label = language === 'en' ? 'Play Fern Catapult 3.2.1 (Chinese)' : '玩《蕨间弹射》3.2.1';
+    return `<p class="record-activity"><a href="games/fern-catapult/"><img src="${esc(record.cover)}" width="36" height="36" alt=""><span>${label}</span><span aria-hidden="true">→</span></a></p>`;
+  }
   if (record.interactiveActivity !== 'waterlily') return '';
   const label = language === 'en' ? 'How it works and the game' : '机制讲解和小游戏';
-  return `<p class="record-activity"><a href="waterlily/index.html?lang=${language}"><img src="waterlily/assets/lily-icon.png" width="36" height="36" alt=""><span>${label}</span><span aria-hidden="true">→</span></a></p>`;
+  const alternate = language === 'en' ? 'Play version 2.0 (Chinese)' : '试玩独立版 2.0';
+  return `<p class="record-activity"><a href="waterlily/index.html?lang=${language}"><img src="waterlily/assets/lily-icon.png" width="36" height="36" alt=""><span>${label}</span><span aria-hidden="true">→</span></a> <a href="games/waterlily/2.0/">${alternate}</a></p>`;
 }
 
 function horticulturalLabel(p){

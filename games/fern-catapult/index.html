@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0b201a">
+  <meta name="description" content="15秒认识铁线蕨孢子囊的弹射机制，再玩一场5对5蕨叶间的回合制对战。">
+  <title>蕨间弹射 3.2.1 · 铁线蕨的孢子怎样出发</title>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#mechanism">跳到机制短片</a>
+  <div id="learn-page">
+    <header class="site-header wrap">
+      <a class="brand" href="#top" aria-label="蕨间弹射首页"><span class="brand-mark" aria-hidden="true">❧</span><span>蕨间弹射<small>THE FERN CATAPULT</small></span></a>
+      <nav aria-label="主导航"><a href="#mechanism">认识机制</a><a href="#field-guide">从自然到游戏</a><button class="nav-play" data-enter-game>进入对战 <span aria-hidden="true">↗</span></button></nav>
+    </header>
+    <main>
+      <section class="hero" id="top">
+        <div class="hero-forest" aria-hidden="true"></div>
+        <div class="hero-layout wrap">
+          <div class="hero-copy">
+            <p class="eyebrow">一株铁线蕨的微观世界</p>
+            <h1>叶背之下，<br>藏着一台<span>投石机。</span></h1>
+            <p class="hero-intro">没有肌肉，只有水、细胞壁与瞬间的回弹。<br>小小的孢子囊，就这样把下一代送向远方。</p>
+            <div class="hero-actions"><button id="watch-hero" class="button primary"><span class="play-icon" aria-hidden="true"></span>看 15 秒机制</button><button class="button ghost" data-enter-game>玩一场孢子对战</button></div>
+            <p class="hero-footnote">从认识自然，到亲手体验弹射。</p>
+          </div>
+          <div class="specimen" aria-label="孢子囊结构示意，金色的环带包围着囊内孢子">
+            <div class="specimen-orbit" aria-hidden="true"></div>
+            <canvas id="hero-capsule" width="700" height="660" aria-hidden="true"></canvas>
+            <div class="specimen-label ring-label">环带<span>储存弹性能的细胞列</span></div>
+            <div class="specimen-label spore-label">孢子<span>新生命的起点</span></div>
+            <p class="specimen-caption">孢子囊 · 放大结构示意</p>
+          </div>
+        </div>
+        <a class="hero-scroll" href="#mechanism">向下，看看它怎样出发 <span aria-hidden="true">⌄</span></a>
+      </section>
+
+      <section class="mechanism-section wrap" id="mechanism">
+        <div class="section-heading"><div><p class="eyebrow">15 秒 · 看见一次微小的弹射</p><h2>水退去，力量开始积蓄。</h2></div><p>失水让环带变形。一个发生在细胞内部的瞬间，<br>将缓慢积累的弹性能释放。</p></div>
+        <div class="film-layout">
+          <div class="film-column">
+            <div class="video-shell"><video id="mechanism-video" controls playsinline preload="metadata" poster="assets/poster.jpg"><source src="assets/mechanism.mp4" type="video/mp4"><track kind="captions" src="assets/captions.vtt" srclang="zh" label="中文旁白字幕">你的浏览器暂不支持视频播放。可通过下方链接下载短片。</video></div>
+            <div class="film-caption"><span>普通话旁白 · 快速阶段慢放</span><a class="text-button" id="download-film" href="assets/mechanism.mp4" download="铁线蕨的孢子怎样出发.mp4">下载短片</a><button id="replay-video" class="text-button">重新看一遍</button></div>
+          </div>
+          <div class="stages" aria-label="点击查看四个机制阶段">
+            <button class="stage active" data-seek="0"><span class="stage-time">0–2.5 秒</span><span><strong>叶背的孢子囊</strong><small>沿着叶缘往里看，一只孢子囊里藏着许多孢子。</small></span><span class="stage-dot" aria-hidden="true"></span></button>
+            <button class="stage" data-seek="2.5"><span class="stage-time">2.5–7.1 秒</span><span><strong>失水，囊壁张开</strong><small>环带细胞失水变形，拉开囊壁。环带继续反弯，积蓄弹性能。</small></span><span class="stage-dot" aria-hidden="true"></span></button>
+            <button class="stage" data-seek="7.1"><span class="stage-time">7.1–10.5 秒</span><span><strong>空化，触发回弹</strong><small>环带细胞内突然出现气泡，储存了弹性能的细胞壁迅速回弹。</small></span><span class="stage-dot" aria-hidden="true"></span></button>
+            <button class="stage" data-seek="10.5"><span class="stage-time">10.5–15 秒</span><span><strong>脱离，随风远行</strong><small>环带急速减慢，孢子借惯性飞出，随后随气流飘散。</small></span><span class="stage-dot" aria-hidden="true"></span></button>
+          </div>
+        </div>
+        <div class="after-film" id="after-film"><span>现在，把这次弹射变成你的第一发。</span><button class="button primary compact" data-enter-game>进入蕨叶战场</button></div>
+      </section>
+
+      <section class="play-invitation" id="field-guide"><div class="wrap invitation-grid">
+        <div><p class="eyebrow">蕨叶之间 · 回合制对战</p><h2>五个孢子囊，<br>一片属于你的阵地。</h2><p>越过中间的蕨叶山丘，观察风向、选择角度，让孢子沿弧线落向对方。每一发，都从环带的蓄力开始。</p><button class="button primary" data-enter-game>开始一场对战</button></div>
+        <div class="field-notes"><h3>带着这些观察去玩</h3><div><span class="note-symbol">⌁</span><p><strong>观察蓄力</strong>环带逐渐展开，囊壁随它转动。真实植物靠失水完成这一过程。</p></div><div><span class="note-symbol">✧</span><p><strong>等到回弹</strong>游戏的发射动作对应空化之后的快速回弹，孢子从囊口出发。</p></div><div><span class="note-symbol">∿</span><p><strong>记住真实与想象</strong>爆炸、伤害、瞄准和反复射击属于玩法。自然中的孢子用于繁殖。</p></div></div>
+      </div></section>
+      <section class="sources wrap"><div><p class="eyebrow">进一步阅读</p><h2>让好奇心有据可循。</h2><p>铁线蕨的实际释放过程参考秘鲁铁线蕨研究。环带力学与空化解释同时参考其他薄囊蕨类研究，图示采用简化结构。</p></div><div class="source-list"><a href="https://doi.org/10.1371/journal.pone.0138495" target="_blank" rel="noreferrer"><span>秘鲁铁线蕨的孢子囊暴露与释放</span><small>Poppinga 等 · PLOS ONE · 2015</small></a><a href="https://doi.org/10.1126/science.1215985" target="_blank" rel="noreferrer"><span>蕨类孢子囊，独特的弹射器</span><small>Noblin 等 · Science · 2012</small></a><a href="https://doi.org/10.1098/rsif.2015.0930" target="_blank" rel="noreferrer"><span>空化弹射器的机制与设计原理</span><small>Llorens 等 · J. R. Soc. Interface · 2016</small></a></div></section>
+    </main>
+    <footer class="wrap"><span>蕨间弹射</span><span>观察微小，理解自然。</span><button class="text-button" data-enter-game>再玩一局</button></footer>
+  </div>
+
+  <section id="battle-page" class="battle-page" hidden aria-label="蕨叶战场">
+    <audio id="battle-music" src="assets/fern-glow.mp3" loop preload="none"></audio>
+    <header class="battle-header"><button class="back-button" id="back-learn">返回科普</button><a class="battle-brand" href="#game">蕨间弹射<span>FERN ARENA · 3.2.1</span></a><div class="battle-tools"><button id="music-toggle" aria-label="背景音乐" aria-pressed="true">音乐开</button><button id="sound-toggle" aria-pressed="true">音效开</button><button id="help-open">玩法</button><button id="pause-toggle">暂停</button></div></header>
+    <div class="battle-arena">
+      <canvas id="game-canvas" tabindex="0" aria-label="孢子囊对战画面。鼠标在整个对战页移动即可瞄准，在空白处按住左键锁角蓄力，松开发射。点击己方孢子囊选择单位。触屏可点按圆弧定角、长按蓄力；也可用仰角滑块、上下方向键和发射按钮或空格。"></canvas>
+      <div class="arena-aim-hint" id="arena-aim-hint" aria-live="polite" hidden>全页移动鼠标瞄准 · 空白处长按蓄力</div>
+      <div class="battle-score"><div class="team-score team-gold"><span>金蕨队</span><div id="team-a-icons" class="team-icons"></div><strong id="team-a-count">5 / 5</strong></div><div class="turn-status"><span id="round-label">准备出发</span><strong id="turn-label">选一种方式，开始对战</strong><small id="wind-label">风向随回合变化</small></div><div class="team-score team-coral"><span>赤蕨队</span><div id="team-b-icons" class="team-icons"></div><strong id="team-b-count">5 / 5</strong></div></div>
+      <div class="event-toast" id="event-toast" role="status" aria-live="polite"></div>
+      <div class="lobby-overlay" id="lobby"><div class="lobby-card"><p class="eyebrow">叶背战场已经就绪</p><h2>让第一颗孢子，<br>越过山丘。</h2><p>移动鼠标瞄准，空白处长按蓄力，松开发射。<br>击毁对方的五个孢子囊即可获胜。</p><div class="mode-picker" role="group" aria-label="对战模式"><button class="mode selected" data-mode="ai" aria-pressed="true"><strong>人机对战</strong><small>独自挑战电脑</small></button><button class="mode" data-mode="local" aria-pressed="false"><strong>双人对战</strong><small>在同一设备轮流操作</small></button></div><div class="difficulty-settings" id="difficulty-settings"><div class="control-label" id="difficulty-label">电脑难度</div><div class="difficulty-picker" role="group" aria-labelledby="difficulty-label"><button class="difficulty" data-difficulty="easy" aria-pressed="false"><strong>新手</strong><small>估算落点</small></button><button class="difficulty selected" data-difficulty="normal" aria-pressed="true"><strong>标准</strong><small>考虑风向</small></button><button class="difficulty" data-difficulty="hard" aria-pressed="false"><strong>高手</strong><small>精算弹道</small></button></div></div><button class="button primary start-button action-start" id="start-game">开始对战</button><span class="lobby-note">鼠标全页瞄准 · 触屏点圆弧 · 空格蓄力</span></div></div>
+      <div class="pause-overlay" id="pause-overlay" hidden><h2>让孢子休息一下。</h2><button class="button primary" id="resume-game">继续对战</button></div>
+      <div class="result-overlay" id="result-overlay" hidden><div class="result-card"><p class="eyebrow">这片蕨叶，记住了你的弧线</p><h2 id="result-title">金蕨队获胜</h2><p id="result-detail"></p><div class="result-fact"><strong>真实的孢子，会去哪里？</strong><span>它们受气流带动。落在合适的环境中，可能萌发成配子体，继续蕨类的生命周期。</span></div><button class="button primary action-replay" id="play-again">再来一局</button><button class="button ghost" id="result-learn">回看弹射机制</button></div></div>
+    </div>
+    <div class="controls-dock"><div class="unit-selector"><div class="control-label">选择孢子囊 <span id="selected-label">—</span></div><div class="unit-buttons" id="unit-buttons"></div></div><label class="range-control"><span class="control-label">仰角 <output id="angle-output">48°</output></span><input id="angle" type="range" min="10" max="85" value="48" aria-label="发射仰角" disabled><span class="range-ends"><span>低弧线</span><span>高弧线</span></span></label><div class="charge-control" id="charge-control"><span class="control-label">蓄力 <output id="power-output">0%</output></span><div class="charge-meter" id="charge-meter" role="progressbar" aria-label="当前蓄力" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="等待按住蓄力"><span class="charge-fill" id="charge-fill" style="width:0%"></span></div><p class="charge-hint" id="charge-hint">松开发射 · 1.8 秒满力自动发射</p></div><button class="fire-button action-fire" id="fire" aria-keyshortcuts="Space" aria-describedby="charge-hint" disabled><span id="fire-label">按住蓄力</span><small id="fire-hint">也可按住空格</small></button></div>
+    <div class="battle-bottom"><p id="game-tip">蓄力像拉弓。真实环带靠失水变形，储存弹性能。</p><span>爆炸与伤害为游戏设定</span></div>
+  </section>
+
+  <dialog id="help-dialog"><button class="dialog-close" id="help-close" aria-label="关闭玩法说明">×</button><p class="eyebrow">孢子对战 · 玩法</p><h2>选一颗，瞄准，再出发。</h2><ol><li><strong>选孢子囊</strong>点击自己阵营的孢子囊，或使用下方按钮；画面获得焦点时，可按 1–5 切换。</li><li><strong>全页移动鼠标瞄准</strong>在对战页移动鼠标，方向线随指针变化；不必靠近圆环，远处和页面空白也能瞄准。按钮、滑块等控件保留自身操作，不会改变方向。触屏继续点圆弧上的方位定角，也可用仰角滑块或上下方向键微调。</li><li><strong>空白处长按，松开发射</strong>在战场或页面空白处按下鼠标左键，立即锁定方向；短点不发射，持续按住才开始蓄力，松开即发射。满力自动发射一次，必须松开后才能开始下一发；拖出原位置后也可松开发射。触屏使用圆弧上的短点定角、长按蓄力。</li><li><strong>辅助操作</strong>也可按住下方发射按钮或空格键蓄力，松开发射。这两种方式轻点会发出弱射，不需要长按等待。</li><li><strong>需要停一停</strong>按 Esc、点击暂停或打开玩法，会取消尚未完成的蓄力；切换窗口也会暂停。已经回弹的孢子恢复后继续飞行。</li><li><strong>轮流对战</strong>爆炸会伤到范围内的双方单位。击毁对方五个孢子囊获胜。</li></ol><p class="help-science">自然中的孢子承担繁殖功能。爆炸、可调瞄准和持续发射用于游戏体验。</p></dialog>
+</body>
+</html>

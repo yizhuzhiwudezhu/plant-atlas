@@ -21324,9 +21324,11 @@
         "sourceDataChecked": "2026-06-04"
       },
       "taxonomyNote": "",
-      "videoPublishedDate": "2026-11-18",
-      "videoPublishedTime": "20:00:00",
-      "originalVideoTitles": [],
+      "videoPublishedDate": "2026-11-20",
+      "videoPublishedTime": "21:00:00",
+      "originalVideoTitles": [
+        "新叶为什么五颜六色？叶片边缘还藏着一个会弹射孢子的“小机关”—扇叶铁线蕨"
+      ],
       "videoOtherVarieties": "",
       "relatedPlants": [],
       "videoPrimaryName": "扇叶铁线蕨",
@@ -21342,7 +21344,7 @@
       ],
       "acceptedTaxonRank": "species",
       "additionalRanks": [],
-      "videoPublicationStatus": "planned",
+      "videoPublicationStatus": "published",
       "videoPublishedTimezone": "Asia/Shanghai",
       "video": "https://space.bilibili.com/1712828715"
     }
