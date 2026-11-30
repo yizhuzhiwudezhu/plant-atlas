@@ -22,14 +22,28 @@
   if(!terms.length)return [];
   return (p.relatedPlants||[]).filter(o=>terms.some(t=>[o.name,o.scientific,...(o.cultivars||[]).flatMap(c=>[c.name,c.scientific])].join(' ').toLowerCase().includes(t))).map(o=>o.name);
  }
+ function visitEntries(p) {
+  const visits = p.observations || [];
+  const reserved = new Set(visits.map(visit => visit.slug).filter(Boolean));
+  return visits.map((visit, index) => {
+   let slug = visit.slug;
+   if (!slug) {
+    let number = index + 2;
+    while (reserved.has('visit-' + number)) number++;
+    slug = 'visit-' + number;
+    reserved.add(slug);
+   }
+   return {visit, index, slug};
+  });
+ }
  function visitCompanions(p, translations = {}) {
-  return (p.observations || []).flatMap((visit, i) => {
+  return visitEntries(p).flatMap(({visit, index: i, slug}) => {
    const path = 'observations.' + i;
    return (visit.relatedPlants || []).map((item, j) => ({
     name: item.name || '', scientific: item.scientific || '',
     english: translations[path + '.relatedPlants.' + j + '.name'] || '',
     visitTitle: translations[path + '.title'] || visit.title || '',
-    visitSlug: visit.slug || ''
+    visitSlug: slug
    }));
   });
  }
@@ -43,6 +57,6 @@
   const all=sort(items,'oldest'),at=all.findIndex(x=>x.id===p.id);
   return [...all.slice(0,at).reverse(),...all.slice(at+1)].slice(0,3);
  }
- root.CatalogModel={sort,companions,visitCompanions,resultHref,recommendations};
+ root.CatalogModel={sort,companions,visitEntries,visitCompanions,resultHref,recommendations};
  if(typeof module!=='undefined')module.exports=root.CatalogModel;
 })(typeof window!=='undefined'?window:globalThis);

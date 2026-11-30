@@ -33,6 +33,11 @@
           for (const field of ['title', 'location', 'text']) {
             fields.push(translate(p.id, visit[field], `observations.${i}.${field}`));
           }
+          for (const [j, chapter] of (visit.chapters || []).entries()) {
+            for (const field of ['heading','text']) {
+              fields.push(translate(p.id, chapter[field], `observations.${i}.chapters.${j}.${field}`));
+            }
+          }
         }
         for (const [i,chapter] of (p.chapters || []).entries()) {
           fields.push(translate(p.id, chapter.heading, 'chapters.'+i+'.heading'), translate(p.id, chapter.text, 'chapters.'+i+'.text'));

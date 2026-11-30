@@ -40,13 +40,38 @@
     previous.disabled=next.disabled=album.length<2;selection();chrome();
     if(image.complete&&image.naturalWidth){fit();image.style.visibility='visible';}
   }
+  function firstObservationImages(record, en) {
+    const name = en ? FieldLanguages.titleFor(record) : record.name;
+    const t = (value, path) => en ? FieldLanguages.translate(record.id, value, path) : value;
+    return [
+      {src:record.cover, caption:t(record.coverCaption,'coverCaption') || (en ? name : `${name} · 实拍影像`)},
+      ...record.chapters.map((chapter,i) => ({
+        src:chapter.image, caption:t(chapter.caption,`chapters.${i}.caption`) ||
+          (en ? t(chapter.heading,`chapters.${i}.heading`) : `${name} · ${chapter.heading}`)
+      })),
+      ...record.photos.map((photo,i) => ({src:photo.image, caption:t(photo.caption,`photos.${i}.caption`) || name})),
+      ...record.drawings.map((drawing,i) => ({
+        src:drawing.image, caption:t(drawing.caption,`drawings.${i}.caption`) || (en ? `Nature sketch ${i+1}` : `${name} · 手绘 ${i+1}`)
+      }))
+    ];
+  }
   function open(button){
-    const detail=button.closest('.detail');if(!detail)return;
-    const seen=new Set();album=[...detail.querySelectorAll('[data-photo]')].filter(el=>{const key=identity(el.dataset.photo);if(seen.has(key))return false;seen.add(key);return true;}).map(el=>({src:el.dataset.photo,caption:el.dataset.caption||''}));
+    const detail = button.closest('[data-album-title], .detail');
+    if (!detail) return;
+    const en = document.documentElement.lang === 'en';
+    const firstRecord = detail.dataset.firstObservation && detail.querySelector('.record-content[data-album-title]')
+      && window.LIBRARY.plants.find(plant => plant.id === detail.dataset.firstObservation);
+    const images = firstRecord ? firstObservationImages(firstRecord, en) : Array.from(detail.querySelectorAll('[data-photo]'),
+      el => ({src:el.dataset.photo, caption:el.dataset.caption || ''}));
+    const seen = new Set();
+    album = images.filter(item => {
+      if (!item.src || seen.has(identity(item.src))) return false;
+      seen.add(identity(item.src));
+      return true;
+    });
     if(!album.length)return;opener=button;savedScroll=window.scrollY;savedOverflow=document.body.style.overflow;savedPadding=document.body.style.paddingRight;
     const gap=window.innerWidth-document.documentElement.clientWidth;if(gap)document.body.style.paddingRight=(parseFloat(getComputedStyle(document.body).paddingRight)+gap)+'px';document.body.style.overflow='hidden';
-    const en=document.documentElement.lang==='en';
-    viewer.querySelector('#viewer-title').textContent=`${detail.querySelector('h1')?.textContent||''} · ${en?'Image gallery':'图片浏览'}`;
+    viewer.querySelector('#viewer-title').textContent=`${detail.dataset.albumTitle || detail.querySelector('h1')?.textContent || ''} · ${en?'Image gallery':'图片浏览'}`;
     thumbs.replaceChildren();album.forEach((item,i)=>{
       const button=document.createElement('button');button.className='viewer-thumb';button.setAttribute('aria-label',en?`Image ${i+1}: ${item.caption}`:`查看第 ${i+1} 张图片：${item.caption}`);
       const preview=document.createElement('img');preview.src=item.src;preview.alt='';preview.loading='lazy';

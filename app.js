@@ -30,31 +30,50 @@ function isBilibiliProfile(record) {
   return /^https:\/\/space\.bilibili\.com\/\d+\/?$/.test(record.video || '');
 }
 
-function videoLinkLabel(record, language = 'zh') {
-  if (isBilibiliProfile(record)) return language === 'en' ? 'Bilibili profile ↗' : 'Bilibili 主页 ↗';
-  if (record.observations?.length) return language === 'en' ? '▷ Watch the first observation ↗' : '▷ 看第一次记录的视频 ↗';
+function videoLinkLabel(record, language = 'zh', selected) {
+  if (isBilibiliProfile(selected ? selected.visit : record)) return language === 'en' ? 'Bilibili profile ↗' : 'Bilibili 主页 ↗';
+  if (record.observations?.length) {
+    const number = selected ? selected.index + 2 : 1;
+    return language === 'en' ? `Observation ${number} video` : observationNumber(number, false, true) + '视频';
+  }
   return language === 'en' ? '▷ Watch video ↗' : '▷ 看这期视频 ↗';
 }
 
-function videoAccess(record, language = 'zh') {
-  if (!record.video) return '';
+function videoAccess(record, language = 'zh', selected) {
+  const current = selected ? selected.visit : record;
+  if (!current.video) return record.observations?.length ? '<div class="video-access" hidden></div>' : '';
   const english = language === 'en';
-  const qrAlt = isBilibiliProfile(record)
-    ? (english ? 'QR code for the Bilibili profile' : 'Bilibili主页二维码')
-    : (english ? 'QR code for the video' : record.name + '视频二维码');
+  const label = videoLinkLabel(record, language, selected);
+  let qrAlt = english ? 'QR code for the video' : record.name + '视频二维码';
+  if (isBilibiliProfile(current)) qrAlt = english ? 'QR code for the Bilibili profile' : 'Bilibili主页二维码';
+  else if (record.observations?.length) qrAlt = label + (english ? ' QR code' : '二维码');
+  const qrFile = selected ? `video-qr-${selected.slug}.png` : 'video-qr.png';
   return `<div class="video-access">
-    <a class="video-qr" data-video-archive="${esc(record.id)}" data-video-position="二维码链接" href="${esc(record.video)}" target="_blank" rel="noopener noreferrer"><img src="assets/${esc(record.id)}/video-qr.png" alt="${esc(qrAlt)}"></a>
-    <a class="video-link" data-video-archive="${esc(record.id)}" data-video-position="页头按钮" href="${esc(record.video)}" target="_blank" rel="noopener noreferrer">${videoLinkLabel(record, language)}</a>
+    <a class="video-qr" data-video-archive="${esc(record.id)}" data-video-position="二维码链接" href="${esc(current.video)}" target="_blank" rel="noopener noreferrer"><img src="assets/${esc(record.id)}/${esc(qrFile)}" alt="${esc(qrAlt)}"></a>
+    <a class="video-link" data-video-archive="${esc(record.id)}" data-video-position="页头按钮" href="${esc(current.video)}" target="_blank" rel="noopener noreferrer">${label}</a>
   </div>`;
 }
 
-function publicationNote(record, language = 'zh') {
-  const status = record.videoPublicationStatus;
-  if (status !== 'planned' && status !== 'published') {
-    if (!record.observations?.length || !record.videoPublishedDate) return '';
-    const date = [record.videoPublishedDate, record.videoPublishedTime].filter(Boolean).join(' ');
-    return `<p class="publication-note">${language === 'en' ? 'First video published' : '第一次记录的视频发布于'} ${esc(date)} (${language === 'en' ? 'Beijing time' : '北京时间'})</p>`;
+function publicationNote(record, language = 'zh', selected) {
+  if (record.observations?.length) {
+    const current = selected ? selected.visit : record;
+    const number = selected ? selected.index + 2 : 1;
+    const planned = current.videoPublicationStatus === 'planned' || (!current.videoPublishedDate && current.videoPlannedAt && !current.video);
+    let date = [current.videoPublishedDate, current.videoPublishedTime].filter(Boolean).join(' ');
+    if (!date && planned) {
+      const scheduled = new Date(current.videoPlannedAt);
+      if (Number.isFinite(scheduled.getTime())) date = new Intl.DateTimeFormat('sv-SE', {
+        timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit',
+        hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+      }).format(scheduled);
+    }
+    if (!date) return '<p class="publication-note" hidden></p>';
+    const label = language === 'en' ? `Observation ${number} video ${planned ? 'scheduled for' : 'published'}`
+      : observationNumber(number, false, true) + (planned ? '视频预计发布于' : '视频发布于');
+    return `<p class="publication-note">${label} ${esc(date)} (${language === 'en' ? 'Beijing time' : '北京时间'})</p>`;
   }
+  const status = record.videoPublicationStatus;
+  if (status !== 'planned' && status !== 'published') return '';
   const time = status === 'planned'
     ? String(record.videoPublishedTime || '').slice(0, 5)
     : String(record.videoPublishedTime || '');
@@ -159,24 +178,7 @@ function photoButton(src, alt, cls = '') {
   const dims=size?` width="${Number(size[0])}" height="${Number(size[1])}"`:'';
   return `<button class="photo-button ${cls}" data-photo="${esc(src)}" data-caption="${esc(alt)}" aria-label="${en?'Enlarge: ':'放大：'}${esc(alt)}"><img src="${esc(src)}" alt="${esc(alt)}"${dims} loading="lazy"><span>${en?'View image':'查看大图'} ↗</span></button>`;
 }
-function visitPublication(visit, plantId, en) {
-  let message = '';
-  if (visit.videoPublishedDate) {
-    const actual = [visit.videoPublishedDate, visit.videoPublishedTime].filter(Boolean).join(' ');
-    message = en ? `Video published ${actual} (Beijing time)` : `视频已于北京时间 ${actual} 发布`;
-  } else if (visit.videoPlannedAt && !visit.video) {
-    const planned = new Intl.DateTimeFormat('sv-SE', {
-      timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit',
-      hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
-    }).format(new Date(visit.videoPlannedAt));
-    message = en ? `Video scheduled for ${planned} (Beijing time)` : `视频预计于北京时间 ${planned} 发布`;
-  }
-  const video = /^https:\/\/www\.bilibili\.com\/video\/BV[a-zA-Z0-9]+\/?$/.test(visit.video || '')
-    ? `<a href="${esc(visit.video)}" data-video-archive="${esc(plantId)}" data-video-position="后续观察" target="_blank" rel="noopener noreferrer">${en ? 'Watch this visit on Bilibili' : '观看本次游记视频'} ↗</a>` : '';
-  return message || video ? `<p class="visit-publication">${[esc(message), video].filter(Boolean).join(' · ')}</p>` : '';
-}
-
-function visitCompanions(visit, plant, translate, en) {
+function visitCompanions(visit, plant, translate, en, slug) {
   const objects = visit.relatedPlants || [];
   if (!objects.length) return '';
   const cards = objects.map((item, i) => {
@@ -188,34 +190,94 @@ function visitCompanions(visit, plant, translate, en) {
       ${note ? `<p>${esc(note)}</p>` : ''}
       ${archive ? `<a class="companion-archive" href="${link(archive)}">${en ? 'Read the species record' : '查看独立档案'} ↗</a>` : ''}</article>`;
   }).join('');
-  return `<section class="companion-section visit-companions" ${visit.slug ? `id="${esc(visit.slug)}-companions"` : ''}>
+  return `<section class="companion-section visit-companions" id="${esc(slug)}-companions">
     <h3>${en ? 'Other plants on this visit' : '这一期，还看到了它们'}</h3><div class="companion-list">${cards}</div></section>`;
 }
 
-function visitSections(plant, translate) {
-  const en = Boolean(translate);
-  return (plant.observations || []).map((visit, index) => {
-    const t = (source, path) => translate ? translate(source, `observations.${index}.${path}`) : source;
-    const title = t(visit.title, 'title') || '';
-    const meta = [visit.date, t(visit.location, 'location')].filter(Boolean).map(esc).join(' · ');
-    const body = (t(visit.text, 'text') || '').split(/\n+/).filter(Boolean).map(line => `<p>${esc(line)}</p>`).join('');
-    const photos = (visit.photos || []).map((photo, i) => {
-      if (!photo.image) return '';
-      const caption = t(photo.caption, `photos.${i}.caption`);
-      return `<figure>${photoButton(photo.image, caption || title)}${caption ? `<figcaption>${esc(caption)}</figcaption>` : ''}</figure>`;
-    }).filter(Boolean);
-    const cover = photos.shift() || '';
-    const count = visit.relatedPlants?.length || 0;
-    const shortcut = count && visit.slug ? `<p class="companion-shortcut"><a href="${link(plant)}/${esc(visit.slug)}-companions">${en ? `Other plants on this visit (${count})` : `查看本次游记的 ${count} 种同行植物`} ↓</a></p>` : '';
-    return `<article ${visit.slug ? `id="${esc(visit.slug)}"` : ''} class="detail-section return-visit">
-      <p class="eyebrow">${en ? 'RETURN VISIT' : '再一次相遇'}</p><h3>${esc(title)}</h3>
-      ${meta ? `<p class="visit-meta">${meta}</p>` : ''}${visitPublication(visit, plant.id, en)}${shortcut}
-      ${cover ? `<div class="visit-cover">${cover}</div>` : ''}<div class="chapter-text">${body}</div>
-      ${visitCompanions(visit, plant, t, en)}
-      ${photos.length ? `<div class="gallery">${photos.join('')}</div>` : ''}</article>`;
-  }).join('');
+function observationNumber(number, en, record = false) {
+  if (en) return ['First observation', 'Second observation', 'Third observation'][number - 1] || `Observation ${number}`;
+  const numeral = ['一','二','三','四','五','六','七','八','九','十'][number - 1] || number;
+  return `第${numeral}次${record ? '记录' : '观察'}`;
 }
-const searchPlants=plants.map(p=>({...p,searchText:[p.name,p.scientificName,p.id,...(p.originalVideoTitles||[]),p.videoOtherVarieties,...taxonomyRows(p).flat(),...(p.aliases||[]),p.group,...(p.tags||[]),p.summary,...p.chapters.map(c=>c.heading),...visitKeywords(p),...(p.observations||[]).flatMap(o=>[o.title,o.location,o.text])].join(' ')}));
+
+function observationSwitch(plant, selected, en) {
+  const entries = Catalog.visitEntries(plant);
+  if (!entries.length) return '';
+  return `<nav class="observation-switch" aria-label="${en ? 'Observations' : '观察记录'}">
+    <span class="observation-count">${en ? `${entries.length + 1} observations` : `共 ${entries.length + 1} 次观察`}</span>
+    ${['', ...entries.map(entry => entry.slug)].map((slug, i) =>
+      `<a href="${link(plant)}${slug ? '/' + esc(slug) : ''}" data-observation-slug="${esc(slug)}" ${slug === (selected?.slug || '') ? 'aria-current="page"' : ''}>${observationNumber(i + 1, en)}</a>`).join('')}
+  </nav>`;
+}
+
+function renderRecord(main, plant, selected, en, reuseShell, header, body, footer = '') {
+  const entries = plant.observations?.length;
+  const speciesName = en ? (plant.scientificName || plant.name) : plant.name;
+  if (!reuseShell) {
+    const album = entries ? `data-first-observation="${esc(plant.id)}" data-album-title="${esc(speciesName)} · ${observationNumber(1, en)}"` : '';
+    main.innerHTML = `<div class="detail${en ? ' en-detail' : ''}${entries ? ' has-observations' : ''}" ${album}>${header}<div class="record-content">${body}</div>${footer}</div>`;
+  } else {
+    main.querySelector('.record-content').innerHTML = body;
+    const language = en ? 'en' : 'zh';
+    main.querySelector('.detail-hero .video-access').outerHTML = videoAccess(plant, language, selected);
+    main.querySelector('.detail-hero .publication-note').outerHTML = publicationNote(plant, language, selected);
+    for (const button of main.querySelectorAll('.observation-switch a')) {
+      if (button.dataset.observationSlug === (selected?.slug || '')) button.setAttribute('aria-current', 'page');
+      else button.removeAttribute('aria-current');
+    }
+  }
+  if (selected || reuseShell) {
+    const content = main.querySelector('.record-content');
+    if (selected) content.dataset.albumTitle = en ? FieldLanguages.translate(plant.id, selected.visit.title, `observations.${selected.index}.title`) : selected.visit.title;
+    else delete content.dataset.albumTitle;
+  }
+}
+
+function visitContent(plant, selected, translate, taxonomy, sources) {
+  const en = Boolean(translate);
+  const {visit, slug, index} = selected;
+  const t = (value, field) => translate ? translate(value, `observations.${index}.${field}`) : value;
+  const title = t(visit.title, 'title');
+  const paragraphs = text => (text || '').split(/\n+/).filter(Boolean).map(line => `<p>${esc(line)}</p>`).join('');
+  const photos = new Map();
+  for (const [i, photo] of (visit.photos || []).entries()) {
+    if (photo.image && !photos.has(photo.image)) photos.set(photo.image, t(photo.caption, `photos.${i}.caption`));
+  }
+  const used = new Set();
+  function figure(path) {
+    if (!photos.has(path) || used.has(path)) return '';
+    used.add(path);
+    const caption = photos.get(path);
+    return `<figure>${photoButton(path, caption || title)}${caption ? `<figcaption>${esc(caption)}</figcaption>` : ''}</figure>`;
+  }
+  const chapters = (visit.chapters || []).map((chapter, i) => {
+    const image = figure((chapter.images || []).find(path => photos.has(path) && !used.has(path)));
+    return `<article id="chapter-${i+1}" class="story-chapter ${image ? 'with-image' : 'text-only'}">
+      <div class="story-copy"><div class="chapter-title"><span>${String(i+1).padStart(2,'0')}</span><h3>${esc(t(chapter.heading, `chapters.${i}.heading`))}</h3></div>
+      <div class="chapter-text">${paragraphs(t(chapter.text, `chapters.${i}.text`))}</div></div>
+      ${image}</article>`;
+  }).join('');
+  const remaining = [...photos.keys()].filter(path => !used.has(path));
+  const gallery = remaining.map(figure).join('');
+  const recordName = en ? (plant.scientificName || plant.name) : plant.name;
+  document.title = `${title} · ${recordName} · 一株植物的株`;
+  const base = `${link(plant)}/${esc(slug)}`;
+  const sections = [['notes', en ? 'Field notes' : '观察笔记', visit.chapters?.length],
+    ...(remaining.length ? [['photos', en ? 'Photographs' : '实拍影像', remaining.length]] : []),
+    ['taxonomy', en ? 'Taxonomy' : '分类'], ['sources', en ? 'Sources' : '资料来源']];
+  return `<nav class="detail-nav" aria-label="${en ? 'Record sections' : '档案章节'}">${sections.map(([id, label, n]) =>
+    `<a href="${base}/${id}">${label}${n ? ` <small>${n}</small>` : ''}</a>`).join('')}</nav>
+    <div class="detail-columns"><div>
+      <section id="notes" class="detail-section return-visit">
+        <p class="eyebrow">${en ? 'FIELD NOTES' : 'FIELD NOTES / 观察笔记'}</p>
+        <h2>${observationNumber(index + 2, en, true)}</h2>
+        ${chapters || `<div class="chapter-text">${paragraphs(t(visit.text, 'text'))}</div>`}
+      </section>
+      ${gallery ? `<section id="photos" class="detail-section visit-gallery"><p class="eyebrow">${en ? 'IN THE FIELD' : 'IN THE FIELD / 实拍影像'}</p><h2>${en ? 'Field photographs' : '再多看几眼'} <span>${remaining.length}</span></h2><div class="gallery">${gallery}</div></section>` : ''}
+      ${taxonomy}${visitCompanions(visit, plant, t, en, slug)}${sources}
+    </div></div>`;
+}
+const searchPlants=plants.map(p=>({...p,searchText:[p.name,p.scientificName,p.id,...(p.originalVideoTitles||[]),p.videoOtherVarieties,...taxonomyRows(p).flat(),...(p.aliases||[]),p.group,...(p.tags||[]),p.summary,...p.chapters.map(c=>c.heading),...visitKeywords(p),...(p.observations||[]).flatMap(o=>[o.title,o.location,o.text,...(o.chapters||[]).flatMap(c=>[c.heading,c.text])])].join(' ')}));
 const homeTreeState=new Map();
 let homeTreeFilter='';
 function rememberHomeTree(){main.querySelectorAll('#results .taxonomy-node').forEach(n=>homeTreeState.set(n.dataset.treeKey,n.open));}
@@ -357,7 +419,7 @@ function results(append=false) {
   jump.elements.page.setAttribute('aria-label',`跳转页码，共 ${page.totalPages} 页`);
   jump.querySelector('.page-count').textContent=`/ ${page.totalPages}`;
 }
-function detailPage(id) {
+function detailPage(id, selected, reuseShell = false) {
   const canonical=window.LIBRARY.legacyAliases?.[id]||id;
   const p = plants.find(p => p.id === canonical);
   if (!p) { document.title = '档案未找到 · 植物观察'; main.innerHTML = '<div class="empty"><h1>这份档案还没有收录</h1><a href="#">返回首页</a></div>'; return; }
@@ -366,20 +428,21 @@ function detailPage(id) {
   const photos = (p.photos || []).filter(photo => { if (!photo.image || used.has(photo.image)) return false; used.add(photo.image); return true; });
   const paragraphs = text => String(text || '').split(/\n+/).filter(Boolean).map(t=>`<p>${esc(t)}</p>`).join('');
   document.title = `${p.name} · 一株植物的株`;
-  main.innerHTML = `<div class="detail"><a class="back" href="#">← 返回首页</a><p class="breadcrumb">${detailBreadcrumb(p)}</p>
-  <section class="detail-hero"><div class="detail-cover">${p.cover?photoButton(p.cover,p.coverCaption||`${p.name} · 实拍影像`):''}</div><div class="detail-heading"><div class="heading-top"><div><p class="eyebrow">${p.rank==='genus'?'属级观察档案':'物种观察档案'} · ${esc(p.archiveId||p.id)}</p><h1>${esc(p.name)}</h1></div>${videoAccess(p)}</div><p class="scientific">${scientificLabel(p)}</p><p class="class-group">类群 · ${esc(p.group)}${['cultivar','horticultural-hybrid'].includes(p.rank)?' · '+horticulturalLabel(p):''}</p><p class="detail-summary">${esc(p.summary)}</p>${activityLink(p, 'zh')}${publicationNote(p)}${p.relatedPlants?.length?`<p class="companion-shortcut">本期另有 ${p.relatedPlants.length} 个${p.video&&!isBilibiliProfile(p)?'同片对象':'观察对象'} · <a href="#plant/${p.id}/companions">${p.video&&!isBilibiliProfile(p)?'查看同片记录':'查看同篇观察'} ↗</a></p>`:''}<dl>${[['目',p.orderName,p.orderLatin],['科',p.family,p.familyLatin],['属',p.genus,p.genusLatin]].filter(([,cn,latin])=>cn||latin).map(([rank,cn,latin])=>`<div><dt>${rank}</dt><dd><span>${esc(cn)}</span>${latin?`<span class="taxon-latin">${esc(latin)}</span>`:''}</dd></div>`).join('')}${aliases.length?`<div><dt>常用名 / 别名</dt><dd>${aliases.map(esc).join('、')}</dd></div>`:''}</dl></div></section>
-  <nav class="detail-nav" aria-label="档案章节">${p.observations.filter(o=>o.slug).map(o=>`<a href="#plant/${esc(p.id)}/${esc(o.slug)}">${esc(o.title)}</a>`).join('')}<a href="#plant/${p.id}/notes">观察笔记 <small>${p.chapters.length}</small></a>${photos.length?`<a href="#plant/${p.id}/photos">实拍影像 <small>${photos.length}</small></a>`:''}${p.drawings.length?`<a href="#plant/${p.id}/drawings">自然手绘 <small>${p.drawings.length}</small></a>`:''}<a href="#plant/${p.id}/taxonomy">分类</a><a href="#plant/${p.id}/sources">资料来源</a></nav>
-  <div class="detail-columns"><div>${visitSections(p)}<section id="notes" class="detail-section"><p class="eyebrow">FIELD NOTES / 观察笔记</p><h2>${p.observations.length?'第一次记录':'一起认识它'}</h2>${p.contentStatus==='preparing'?'<p class="preparing-notes">观察笔记正在整理。</p>':''}${p.chapters.map((c,i)=>`<article class="story-chapter ${c.image ? 'with-image' : 'text-only'}"><div class="story-copy"><div class="chapter-title"><span>${String(i+1).padStart(2,'0')}</span><h3>${esc(c.heading)}</h3></div><div class="chapter-text">${paragraphs(c.text)}</div></div>${c.image?`<figure>${photoButton(c.image, c.caption || `${p.name} · ${c.heading}`)}${c.caption?`<figcaption>${esc(c.caption)}</figcaption>`:''}</figure>`:''}</article>`).join('')}</section>
+  const sourceVideo = selected ? selected.visit.video : p.video;
+  const sources = `<section id="sources" class="detail-section"><p class="eyebrow">SOURCE / 资料来源</p><h2>从记录到档案</h2><h3>分类来源</h3>${taxonomyCitation(p)}${!selected && p.references?.length?`<h3>文稿引用与核对资料</h3><ol class="references">${p.references.map(r=>`<li>${r.url && /^https?:\/\//i.test(r.url)?`<a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${esc(r.title)} ↗</a>`:esc(r.title)}${r.author||r.year?`<span>${[r.author,r.year].filter(Boolean).map(esc).join(' · ')}</span>`:''}</li>`).join('')}</ol>`:''}<h3>素材来源</h3><p>${selected ? '' : esc(p.sourceText)}${sourceVideo && /^https?:\/\//i.test(sourceVideo)?`<a data-video-archive="${esc(p.id)}" data-video-position="资料来源" href="${esc(sourceVideo)}" target="_blank" rel="noopener noreferrer">${selected ? '观看本次游记视频 ↗' : videoLinkLabel(p)}</a>`:""}</p></section>`;
+  const header = `<a class="back" href="#">← 返回首页</a><p class="breadcrumb">${detailBreadcrumb(p)}</p>
+  <section class="detail-hero"><div class="detail-cover">${p.cover?photoButton(p.cover,p.coverCaption||`${p.name} · 实拍影像`):''}</div><div class="detail-heading"><div class="heading-top"><div><p class="eyebrow">${p.rank==='genus'?'属级观察档案':'物种观察档案'} · ${esc(p.archiveId||p.id)}</p><h1>${esc(p.name)}</h1></div>${videoAccess(p, 'zh', selected)}</div><p class="scientific">${scientificLabel(p)}</p><p class="class-group">类群 · ${esc(p.group)}${['cultivar','horticultural-hybrid'].includes(p.rank)?' · '+horticulturalLabel(p):''}</p><p class="detail-summary">${esc(p.summary)}</p>${activityLink(p, 'zh')}${publicationNote(p, 'zh', selected)}${p.relatedPlants?.length?`<p class="companion-shortcut">本期另有 ${p.relatedPlants.length} 个${p.video&&!isBilibiliProfile(p)?'同片对象':'观察对象'} · <a href="#plant/${p.id}/companions">${p.video&&!isBilibiliProfile(p)?'查看同片记录':'查看同篇观察'} ↗</a></p>`:''}<dl>${[['目',p.orderName,p.orderLatin],['科',p.family,p.familyLatin],['属',p.genus,p.genusLatin]].filter(([,cn,latin])=>cn||latin).map(([rank,cn,latin])=>`<div><dt>${rank}</dt><dd><span>${esc(cn)}</span>${latin?`<span class="taxon-latin">${esc(latin)}</span>`:''}</dd></div>`).join('')}${aliases.length?`<div><dt>常用名 / 别名</dt><dd>${aliases.map(esc).join('、')}</dd></div>`:''}</dl></div></section>${observationSwitch(p, selected, false)}`;
+  const body = selected ? visitContent(p, selected, null, taxonomySection(p), sources) : `<nav class="detail-nav" aria-label="档案章节"><a href="#plant/${p.id}/notes">观察笔记 <small>${p.chapters.length}</small></a>${photos.length?`<a href="#plant/${p.id}/photos">实拍影像 <small>${photos.length}</small></a>`:''}${p.drawings.length?`<a href="#plant/${p.id}/drawings">自然手绘 <small>${p.drawings.length}</small></a>`:''}<a href="#plant/${p.id}/taxonomy">分类</a><a href="#plant/${p.id}/sources">资料来源</a></nav>
+  <div class="detail-columns"><div><section id="notes" class="detail-section"><p class="eyebrow">FIELD NOTES / 观察笔记</p><h2>${p.observations.length?'第一次记录':'一起认识它'}</h2>${p.contentStatus==='preparing'?'<p class="preparing-notes">观察笔记正在整理。</p>':''}${p.chapters.map((c,i)=>`<article class="story-chapter ${c.image ? 'with-image' : 'text-only'}"><div class="story-copy"><div class="chapter-title"><span>${String(i+1).padStart(2,'0')}</span><h3>${esc(c.heading)}</h3></div><div class="chapter-text">${paragraphs(c.text)}</div></div>${c.image?`<figure>${photoButton(c.image, c.caption || `${p.name} · ${c.heading}`)}${c.caption?`<figcaption>${esc(c.caption)}</figcaption>`:''}</figure>`:''}</article>`).join('')}</section>
   ${photos.length?`<section id="photos" class="detail-section"><p class="eyebrow">IN THE FIELD / 实拍影像</p><h2>再多看几眼 <span>${photos.length}</span></h2><div class="gallery">${photos.map(photo=>`<figure>${photoButton(photo.image,photo.caption||p.name)}${photo.caption?`<figcaption>${esc(photo.caption)}</figcaption>`:''}</figure>`).join('')}</div></section>`:''}
   ${p.drawings.length?`<section id="drawings" class="detail-section"><p class="eyebrow">NATURE SKETCHES / 自然手绘</p><h2>用画笔，再认识一次</h2><div class="sketches">${p.drawings.map((d,i)=>`<figure>${photoButton(d.image,d.caption || `${p.name} · 手绘 ${i+1}`)}${d.caption?`<figcaption>${esc(d.caption)}</figcaption>`:''}</figure>`).join('')}</div></section>`:''}
   ${taxonomySection(p)}${companionSection(p)}
-  <section id="sources" class="detail-section"><p class="eyebrow">SOURCE / 资料来源</p><h2>从记录到档案</h2><h3>分类来源</h3>${taxonomyCitation(p)}${p.references?.length?`<h3>文稿引用与核对资料</h3><ol class="references">${p.references.map(r=>`<li>${r.url && /^https?:\/\//i.test(r.url)?`<a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${esc(r.title)} ↗</a>`:esc(r.title)}${r.author||r.year?`<span>${[r.author,r.year].filter(Boolean).map(esc).join(' · ')}</span>`:''}</li>`).join('')}</ol>`:''}<h3>素材来源</h3><p>${esc(p.sourceText)}${p.video && /^https?:\/\//i.test(p.video)?`<a data-video-archive="${esc(p.id)}" data-video-position="资料来源" href="${esc(p.video)}" target="_blank" rel="noopener noreferrer">${videoLinkLabel(p)}</a>`:""}</p></section></div>
-  </div>
-  <section class="more"><h2>继续认识身边的自然</h2><div>${Catalog.recommendations(plants,p).map(x=>`<a href="${link(x)}">${x.cover?`<img src="${esc(x.cover)}" alt="${esc(x.name)}" loading="lazy">`:''}<span>${esc(x.name)}<small>${esc(x.family)}</small></span><span aria-hidden="true">↗</span></a>`).join('')}</div></section></div>`;
+  ${sources}</div>
+  </div>`;
+  const footer = `<section class="more"><h2>继续认识身边的自然</h2><div>${Catalog.recommendations(plants,p).map(x=>`<a href="${link(x)}">${x.cover?`<img src="${esc(x.cover)}" alt="${esc(x.name)}" loading="lazy">`:''}<span>${esc(x.name)}<small>${esc(x.family)}</small></span><span aria-hidden="true">↗</span></a>`).join('')}</div></section>`;
+  renderRecord(main, p, selected, false, reuseShell, header, body, footer);
   main.querySelectorAll('.story-chapter').forEach((el,i)=>el.id=`chapter-${i+1}`);
-  main.querySelectorAll('.detail-nav a').forEach(a=>a.addEventListener('click',e=>{
-    if(a.hash===location.hash){e.preventDefault();document.getElementById(a.hash.split('/')[2])?.scrollIntoView({behavior:'smooth'});}
-  }));
+
 }
 
 function classificationPage() {
@@ -436,14 +499,27 @@ window.addEventListener('message', event => {
   const height = Number(event.data.height);
   if (Number.isFinite(height) && height >= 400 && height <= 12000) frame.style.height = Math.ceil(height) + 'px';
 });
-let currentId;
-function route() {
+let currentId, currentVisitSlug, observedSwitch, switchObserver;
+function trackObservationSwitch(bar) {
+  if (bar === observedSwitch) return;
+  switchObserver?.disconnect();
+  observedSwitch = bar;
+  if (!bar) return;
+  const setHeight = () => bar.parentElement.style.setProperty('--observation-switch-height', `${bar.getBoundingClientRect().height}px`);
+  setHeight();
+  switchObserver = new ResizeObserver(setHeight);
+  switchObserver.observe(bar);
+}
+function route(options) {
   rememberHomeTree();
   const en=FieldLanguages.updateShell();
   if (location.hash === '#main') { main.focus({preventScroll:true}); return; }
   const parts = location.hash.slice(1).split('/');
   if(en&&!['statistics','atlas'].includes(parts[0])&&!FieldLanguages.ready(main,route))return;
-  if (parts[0] !== 'plant') window.AtlasAnalytics?.leaveSpecies();
+  if (parts[0] !== 'plant') {
+    trackObservationSwitch(null);
+    window.AtlasAnalytics?.leaveSpecies();
+  }
   document.querySelector('.nav-index').classList.toggle('current',!['classification','atlas','statistics'].includes(parts[0]));
   document.querySelector('.nav-classification').classList.toggle('current',parts[0] === 'classification');
   document.querySelector('.nav-atlas').classList.toggle('current',parts[0] === 'atlas');
@@ -462,17 +538,31 @@ function route() {
     let id; try { id = decodeURIComponent(parts[1] || ''); } catch { id = ''; }
     const canonical=window.LIBRARY.legacyAliases?.[id];
     if(canonical){location.replace('#plant/'+encodeURIComponent(canonical)+(parts[2]?'/'+parts[2]:''));return;}
-    if (currentId !== id) {
-      if(en)FieldLanguages.detail(main,plants.find(p=>p.id===id)); else detailPage(id);
-      currentId=id;
-      window.scrollTo(0,0);
-      main.focus({preventScroll:true});
+    const plant = plants.find(p => p.id === id);
+    const section = parts[2] === 'chapters' ? 'notes' : parts[2];
+    const entries = plant ? Catalog.visitEntries(plant) : [];
+    const selected = section === 'observations' ? entries[entries.length-1]
+      : entries.find(entry => section === entry.slug || section === entry.slug+'-companions');
+    const sameRecord = currentId === id;
+    const changed = !sameRecord || currentVisitSlug !== selected?.slug;
+    if (changed) {
+      if(en) FieldLanguages.detail(main, plant, selected, sameRecord); else detailPage(id, selected, sameRecord);
+      trackObservationSwitch(main.querySelector('.observation-switch'));
+      currentId = id;
+      currentVisitSlug = selected?.slug;
+      if (!sameRecord) main.focus({preventScroll:true});
     }
     window.AtlasAnalytics?.species(id);
-    if (parts[2]) {
-      const target = document.getElementById(parts[2]);
-      target?.scrollIntoView({behavior: target.closest('.return-visit') ? 'instant' : 'smooth'});
-    }
+    if (options?.switchObservation) return;
+    if (section) {
+      let targetId = section;
+      if (selected && section !== selected.slug+'-companions') {
+        targetId = parts[3] && parts[3] !== 'observations' ? parts[3] : 'notes';
+      }
+      const target = document.getElementById(targetId);
+      if (target) target.scrollIntoView({behavior: changed || selected ? 'instant' : 'smooth'});
+      else if (changed) window.scrollTo({top:0,behavior:'instant'});
+    } else window.scrollTo({top:0,behavior:'instant'});
   } else {
     currentId=null;
     if(en)FieldLanguages.index(main,plants); else indexPage();
@@ -481,6 +571,23 @@ function route() {
 }
 document.addEventListener('keydown', e => { if (e.key === '/' && !['INPUT','TEXTAREA'].includes(document.activeElement.tagName) && document.querySelector('#search')) { e.preventDefault(); document.querySelector('#search').focus(); } });
 window.addEventListener('hashchange', route);
+main.addEventListener('click', event => {
+  if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  const switchLink = event.target.closest('.observation-switch a');
+  if (switchLink) {
+    event.preventDefault();
+    if (switchLink.hash !== location.hash) {
+      history.pushState(null, '', switchLink.href);
+      route({switchObservation: true});
+    }
+    return;
+  }
+  const anchor = event.target.closest('.detail-nav a');
+  if (anchor && anchor.hash === location.hash) {
+    event.preventDefault();
+    route();
+  }
+});
 route();
 if (['127.0.0.1', 'localhost', '[::1]'].includes(location.hostname)) {
   const editorLink = document.createElement('a');
