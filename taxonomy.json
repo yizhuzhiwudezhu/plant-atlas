@@ -1,6 +1,6 @@
 {
   "version": "6.0",
-  "total": 176,
+  "total": 177,
   "countUnit": "视频主对象档案",
   "taxa": [
     {
@@ -21347,6 +21347,129 @@
       "videoPublicationStatus": "published",
       "videoPublishedTimezone": "Asia/Shanghai",
       "video": "https://www.bilibili.com/video/BV134Wq6XESP/"
+    },
+    {
+      "id": "andrographis-paniculata",
+      "archiveId": "andrographis-paniculata",
+      "name": "穿心莲",
+      "scientificName": "Andrographis paniculata (Burm.f.) Wall. ex Nees",
+      "acceptedScientificName": "Andrographis paniculata (Burm.f.) Wall. ex Nees",
+      "rank": "species",
+      "group": "被子植物",
+      "recordKind": "material-prepared",
+      "aliases": [
+        "一见喜",
+        "苦胆草"
+      ],
+      "ranks": [
+        {
+          "rank": "kingdom",
+          "label": "界",
+          "chinese": "植物界",
+          "scientific": "Plantae",
+          "status": "provided",
+          "displayText": "植物界 / Plantae"
+        },
+        {
+          "rank": "phylum",
+          "label": "门",
+          "chinese": "链型植物门",
+          "scientific": "Streptophyta",
+          "status": "provided",
+          "displayText": "链型植物门 / Streptophyta"
+        },
+        {
+          "rank": "class",
+          "label": "纲",
+          "chinese": "木贼纲",
+          "scientific": "Equisetopsida",
+          "status": "provided",
+          "displayText": "木贼纲 / Equisetopsida"
+        },
+        {
+          "rank": "subclass",
+          "label": "亚纲",
+          "chinese": "木兰亚纲",
+          "scientific": "Magnoliidae",
+          "status": "provided",
+          "displayText": "木兰亚纲 / Magnoliidae"
+        },
+        {
+          "rank": "order",
+          "label": "目",
+          "chinese": "唇形目",
+          "scientific": "Lamiales",
+          "status": "provided",
+          "displayText": "唇形目 / Lamiales"
+        },
+        {
+          "rank": "family",
+          "label": "科",
+          "chinese": "爵床科",
+          "scientific": "Acanthaceae",
+          "status": "provided",
+          "displayText": "爵床科 / Acanthaceae"
+        },
+        {
+          "rank": "genus",
+          "label": "属",
+          "chinese": "穿心莲属",
+          "scientific": "Andrographis",
+          "status": "provided",
+          "displayText": "穿心莲属 / Andrographis"
+        },
+        {
+          "rank": "species",
+          "label": "种",
+          "chinese": "穿心莲",
+          "scientific": "Andrographis paniculata",
+          "status": "provided",
+          "displayText": "穿心莲 / Andrographis paniculata"
+        }
+      ],
+      "source": {
+        "provider": "POWO / WCVP",
+        "url": "https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:45226-1",
+        "record": "urn:lsid:ipni.org:names:45226-1",
+        "checked": "2026-12-04"
+      },
+      "taxonomyNote": "",
+      "videoPublishedDate": "2026-12-04",
+      "videoPublishedTime": "19:03:19",
+      "originalVideoTitles": [
+        "穿心莲很苦，却被它的花可爱到了"
+      ],
+      "videoOtherVarieties": "心叶日中花 Mesembryanthemum cordifolium L.f.",
+      "relatedPlants": [
+        {
+          "name": "心叶日中花",
+          "scientific": "Mesembryanthemum cordifolium L.f.",
+          "note": "超市里的同名蔬菜，文稿用它的肉质叶与穿心莲的薄叶作对照。",
+          "rank": "species",
+          "evidenceType": "manuscript-mention",
+          "source": {
+            "provider": "POWO / WCVP",
+            "url": "https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:322566-2",
+            "checked": "2026-12-04"
+          }
+        }
+      ],
+      "videoPrimaryName": "穿心莲",
+      "chineseNameSources": [
+        {
+          "scientific": "Andrographis paniculata",
+          "chinese": "穿心莲",
+          "provider": "植物智 iPlant",
+          "url": "https://www.iplant.cn/bk/DBAA64FC56192894",
+          "checked": "2026-12-04",
+          "status": "verified"
+        }
+      ],
+      "acceptedTaxonRank": "species",
+      "additionalRanks": [],
+      "videoPublicationStatus": "published",
+      "videoPublishedTimezone": "Asia/Shanghai",
+      "video": "https://www.bilibili.com/video/BV1CSkszPETV/"
     }
   ]
 }
