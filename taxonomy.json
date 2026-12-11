@@ -1,6 +1,6 @@
 {
   "version": "6.0",
-  "total": 177,
+  "total": 178,
   "countUnit": "视频主对象档案",
   "taxa": [
     {
@@ -21470,6 +21470,139 @@
       "videoPublicationStatus": "published",
       "videoPublishedTimezone": "Asia/Shanghai",
       "video": "https://www.bilibili.com/video/BV1CSkszPETV/"
+    },
+    {
+      "id": "xinhui-mandarin",
+      "archiveId": "xinhui-mandarin",
+      "name": "茶枝柑",
+      "scientificName": "Citrus reticulata 'Chachiensis'",
+      "acceptedScientificName": "Citrus reticulata Blanco",
+      "rank": "cultivar",
+      "group": "被子植物",
+      "recordKind": "material-prepared",
+      "aliases": [
+        "新会柑",
+        "大红柑"
+      ],
+      "ranks": [
+        {
+          "rank": "kingdom",
+          "label": "界",
+          "chinese": "植物界",
+          "scientific": "Plantae",
+          "status": "provided",
+          "displayText": "植物界 / Plantae"
+        },
+        {
+          "rank": "phylum",
+          "label": "门",
+          "chinese": "链型植物门",
+          "scientific": "Streptophyta",
+          "status": "provided",
+          "displayText": "链型植物门 / Streptophyta"
+        },
+        {
+          "rank": "class",
+          "label": "纲",
+          "chinese": "木贼纲",
+          "scientific": "Equisetopsida",
+          "status": "provided",
+          "displayText": "木贼纲 / Equisetopsida"
+        },
+        {
+          "rank": "subclass",
+          "label": "亚纲",
+          "chinese": "木兰亚纲",
+          "scientific": "Magnoliidae",
+          "status": "provided",
+          "displayText": "木兰亚纲 / Magnoliidae"
+        },
+        {
+          "rank": "order",
+          "label": "目",
+          "chinese": "无患子目",
+          "scientific": "Sapindales",
+          "status": "provided",
+          "displayText": "无患子目 / Sapindales"
+        },
+        {
+          "rank": "family",
+          "label": "科",
+          "chinese": "芸香科",
+          "scientific": "Rutaceae",
+          "status": "provided",
+          "displayText": "芸香科 / Rutaceae"
+        },
+        {
+          "rank": "genus",
+          "label": "属",
+          "chinese": "柑橘属",
+          "scientific": "Citrus",
+          "status": "provided",
+          "displayText": "柑橘属 / Citrus"
+        },
+        {
+          "rank": "species",
+          "label": "种",
+          "chinese": "柑橘",
+          "scientific": "Citrus reticulata",
+          "status": "provided",
+          "displayText": "柑橘 / Citrus reticulata"
+        }
+      ],
+      "source": {
+        "provider": "POWO / WCVP",
+        "url": "https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:772038-1",
+        "record": "urn:lsid:ipni.org:names:772038-1",
+        "checked": "2026-12-11"
+      },
+      "taxonomyNote": "茶枝柑是柑橘的栽培品种，作者在江门新会记录了当地俗称「新会柑」的果树。科学名称沿用文稿和植物智的写法，分类表列至邱园接受的物种柑橘。",
+      "videoPublishedDate": "2026-12-11",
+      "videoPublishedTime": "21:00:00",
+      "originalVideoTitles": [
+        "终于可以自己做陈皮了，来到江门，自己摘柑、自己剥皮、自己晒陈皮"
+      ],
+      "videoOtherVarieties": "水蕨 Ceratopteris sp.",
+      "relatedPlants": [
+        {
+          "name": "水蕨",
+          "scientific": "Ceratopteris sp.",
+          "rank": "genus",
+          "evidenceType": "manuscript-mention",
+          "source": {
+            "provider": "Flora of China",
+            "url": "https://www.efloras.org/florataxon.aspx?flora_id=2&taxon_id=106195",
+            "checked": "2026-12-11"
+          },
+          "note": "农场水池里长着一大片水蕨。作者沿用现场观察的名字，本次记录到水蕨属。",
+          "identificationStatus": "作者文稿与视频简介都提到水蕨。文稿没有给出拉丁种名，也没有足以区分本属物种的形态细节。"
+        }
+      ],
+      "videoPrimaryName": "茶枝柑",
+      "chineseNameSources": [
+        {
+          "provider": "《中国植物志》",
+          "url": "https://www.iplant.cn/z/frps/14822",
+          "chinese": "柑橘",
+          "scientific": "Citrus reticulata",
+          "checked": "2026-12-11"
+        }
+      ],
+      "horticulturalSource": {
+        "provider": "植物智 iPlant",
+        "url": "https://www.iplant.cn/info/Citrus%20reticulata%20cv.%20Chachiensis",
+        "checked": "2026-12-11",
+        "name": "茶枝柑",
+        "scientificName": "Citrus reticulata 'Chachiensis'",
+        "scope": "园艺品种写法依据作者文稿与植物智茶枝柑条目。广东省农业科学院果树所关于新会柑的研究使用 'Chachi'。"
+      },
+      "cultivarName": "Chachiensis",
+      "horticulturalName": "Citrus reticulata 'Chachiensis'",
+      "acceptedTaxonRank": "species",
+      "additionalRanks": [],
+      "videoPublicationStatus": "published",
+      "videoPublishedTimezone": "Asia/Shanghai",
+      "video": "https://www.bilibili.com/video/BV1HJCxzqEkX/"
     }
   ]
 }
