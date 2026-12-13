@@ -90,8 +90,8 @@ function activityLink(record, language) {
     return `<p class="record-activity"><a href="https://yizhuzhiwudezhu.github.io/fern-catapult-game/"><img src="${esc(record.cover)}" width="36" height="36" alt=""><span>${label}</span><span aria-hidden="true">→</span></a></p>`;
   }
   if (record.interactiveActivity !== 'waterlily') return '';
-  const label = language === 'en' ? 'How it works and the game' : '机制讲解和小游戏';
-  return `<p class="record-activity"><a href="waterlily/index.html?lang=${language}"><img src="waterlily/assets/lily-icon.png" width="36" height="36" alt=""><span>${label}</span><span aria-hidden="true">→</span></a></p>`;
+  const label = language === 'en' ? 'How it works and the game (Chinese)' : '机制讲解和小游戏';
+  return `<p class="record-activity"><a href="https://yizhuzhiwudezhu.github.io/waterlily-pollination/?lang=${language}"><img src="${esc(record.cover)}" width="36" height="36" alt=""><span>${label}</span><span aria-hidden="true">→</span></a></p>`;
 }
 
 function horticulturalLabel(p){

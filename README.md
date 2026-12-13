@@ -13,13 +13,15 @@ Follow field observations of plants and fungi through photographs, notes, drawin
 | 图鉴与物种详情 · Field guide and species records | [物种索引](https://yizhuzhiwudezhu.github.io/plant-atlas/?lang=zh) | [Field guide](https://yizhuzhiwudezhu.github.io/plant-atlas/?lang=en) |
 | 分类层级与数据下载 · Classification and downloads | [分类查找](https://yizhuzhiwudezhu.github.io/plant-atlas/?lang=zh#classification) | [Taxonomy](https://yizhuzhiwudezhu.github.io/plant-atlas/?lang=en#classification) |
 | 物种之间的分类关系 · Interactive views of species relationships | [图谱](https://yizhuzhiwudezhu.github.io/plant-atlas/?lang=zh#atlas) | [Atlas](https://yizhuzhiwudezhu.github.io/plant-atlas/?lang=en#atlas) |
-| 动画与蜜蜂授粉挑战 · Animation and bee pollination challenge | [睡莲小游戏](https://yizhuzhiwudezhu.github.io/plant-atlas/waterlily/index.html?lang=zh) | [Water lily game](https://yizhuzhiwudezhu.github.io/plant-atlas/waterlily/index.html?lang=en) |
+| 动画与蜜蜂授粉挑战 · Animation and bee pollination challenge | [睡莲小游戏](https://yizhuzhiwudezhu.github.io/waterlily-pollination/?lang=zh) | [Water lily game](https://yizhuzhiwudezhu.github.io/waterlily-pollination/?lang=en) |
 
 ## 独立小游戏 · Standalone games
 
-作者觉得《睡莲的授粉时差》1.0 更好玩，选用这一版公开发布。[打开睡莲 1.0](https://yizhuzhiwudezhu.github.io/plant-atlas/games/waterlily/)
+《睡莲的授粉时差》1.1 用论文实拍和 15 秒动画解释蓝睡莲怎样错开收粉与散粉。化身蜜蜂，把花粉带到另一朵花。
 
-The creator prefers how version 1.0 plays and chose it for the public release. The standalone game is in Chinese.
+Explore two flowering stages of the blue water lily and carry pollen between flowers. Version 1.1 is in Chinese. [Play the earlier game in English](https://yizhuzhiwudezhu.github.io/plant-atlas/waterlily/classic.html?lang=en).
+
+[打开睡莲小游戏 · Play Water Lily Pollination](https://yizhuzhiwudezhu.github.io/waterlily-pollination/) · [游戏仓库 · Game repository](https://github.com/yizhuzhiwudezhu/waterlily-pollination) · [历史版本 · Versions](https://yizhuzhiwudezhu.github.io/waterlily-pollination/versions/)
 
 《蕨间弹射》用显微实拍和结构图解释孢子怎样飞出孢子囊。看完可以玩一场五对五对战。
 
