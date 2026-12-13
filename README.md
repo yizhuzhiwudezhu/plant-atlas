@@ -21,7 +21,11 @@ Follow field observations of plants and fungi through photographs, notes, drawin
 
 The creator prefers how version 1.0 plays and chose it for the public release. The standalone game is in Chinese.
 
-《蕨间弹射》3.2.1 包含孢子弹射机制短片、五对五回合制对战和配乐《光点》。Watch the short film and play a five-on-five match in Chinese. [打开蕨间弹射 · Play Fern Catapult](https://yizhuzhiwudezhu.github.io/plant-atlas/games/fern-catapult/)
+《蕨间弹射》用显微实拍和结构图解释孢子怎样飞出孢子囊。看完可以玩一场五对五对战。
+
+Watch real spores launch under a microscope, explore the diagrams, then play a five-on-five match in Chinese.
+
+[打开蕨间弹射 · Play Fern Catapult](https://yizhuzhiwudezhu.github.io/fern-catapult-game/) · [游戏仓库 · Game repository](https://github.com/yizhuzhiwudezhu/fern-catapult-game)
 
 ## 本地浏览 · Local preview
 
