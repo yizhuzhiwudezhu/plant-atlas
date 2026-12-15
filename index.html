@@ -4,46 +4,54 @@
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <title>植物观察 · 一株植物的株</title>
   <script src="language.js"></script>
-  <script src="english-classification.js" defer></script>
+  <script src="english-classification.js?v=7.0" defer></script>
   <meta name="description" content="一株植物的株的实拍植物档案：按分类探索植物与真菌，查看观察笔记、影像和手绘。">
-  <link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="v3.css"><link rel="stylesheet" href="v31.css">
-  <link rel="stylesheet" href="v33.css"><link rel="stylesheet" href="v34.css"><link rel="stylesheet" href="lightbox.css"><script src="data.js" defer></script><script src="home-model.js" defer></script><script src="catalog-model.js" defer></script><script src="english-index.js" defer></script><script src="english.js" defer></script><script src="app.js" defer></script><script src="viewer-model.js" defer></script><script src="lightbox.js" defer></script>
-<link rel="stylesheet" href="v35.css">
-<link rel="stylesheet" href="v36.css">
-<link rel="stylesheet" href="v37.css">
-<link rel="stylesheet" href="v383.css">
-<link rel="stylesheet" href="v392.css">
-<link rel="stylesheet" href="v393.css">
-<link rel="stylesheet" href="v41.css">
-<link rel="stylesheet" href="bilingual.css">
-<link rel="stylesheet" href="english-classification.css">
-
-<script src="analytics.js"></script>
+  <link rel="icon" href="favicon.svg?v=7.0" type="image/svg+xml">
+  <link rel="stylesheet" href="v41.css">
+  <link rel="stylesheet" href="field.css">
+  <link rel="stylesheet" href="lightbox.css">
+  <script src="catalog-model.js?v=7.0" defer></script>
+  <script src="field.js" defer></script>
+  <script src="data.js?v=7.0" defer></script>
+  <script src="home-model.js" defer></script>
+  <script src="english-index.js?v=7.0" defer></script>
+  <script src="english.js?v=7.0" defer></script>
+  <script src="app.js?v=7.0" defer></script>
+  <script src="viewer-model.js" defer></script>
+  <script src="lightbox.js" defer></script>
+  <script src="analytics.js"></script>
 <script defer src="https://cloud.umami.is/script.js" data-website-id="4f788957-14be-4ec0-8fd5-0f1281e22a24" data-domains="yizhuzhiwudezhu.github.io" data-exclude-search="true" data-before-send="atlasAnalyticsBeforeSend"></script>
 </head>
 <body>
   <a class="skip" href="#main">跳到主要内容</a>
   <header class="topbar">
-    <a class="brand" href="#"><span class="brand-mark">株</span><span>一株植物的株<small>植物观察档案</small></span></a>
-    <nav aria-label="主导航">
-      <a class="nav-index" href="#">首页</a>
-      <a class="nav-classification" href="#classification">分类查找</a>
-      <a class="nav-atlas" href="#atlas">图谱</a>
-      <a class="nav-waterlily" href="https://yizhuzhiwudezhu.github.io/waterlily-pollination/?lang=zh" title="观察蓝睡莲的花心，再帮蜜蜂完成授粉">睡莲小游戏</a>
-      <span class="edition">FIELD NOTES / 6.0</span>
-      <a class="nav-bilibili" href="https://space.bilibili.com/1712828715" target="_blank" rel="noopener noreferrer">Bilibili 主页 ↗</a>
-    </nav>
-    <div class="language-switch" role="group" aria-label="阅读语言"><a data-lang="zh" lang="zh-CN" hreflang="zh" href="?lang=zh">中文</a><a data-lang="en" lang="en" hreflang="en" href="?lang=en">English</a></div>
+    <div class="masthead">
+      <a class="brand" href="#">
+        <img src="favicon.svg?v=7.0" alt="" width="36" height="44">
+        <span>一株植物的株<small class="sr-only">植物观察档案</small></span>
+      </a>
+      <nav id="site-nav" aria-label="主导航">
+        <a class="nav-index" href="#">首页</a>
+        <a class="nav-classification" href="#classification">分类查找</a>
+        <a class="nav-atlas" href="#atlas">图谱</a>
+        <details class="lab-menu">
+          <summary><span>花间实验室</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+          <div class="lab-options"></div>
+        </details>
+      </nav>
+      <div class="utilities">
+        <a class="nav-bilibili" href="https://space.bilibili.com/1712828715" aria-label="Bilibili" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 3 3 3m7-3-3 3M5 6h14q3 0 3 3v9q0 3-3 3H5q-3 0-3-3V9q0-3 3-3Z"/><path d="M8.5 12v3m7-3v3" stroke-width="2.6"/></svg>
+          <span>Bilibili</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16 16 4M5 4h11v11"/></svg>
+        </a>
+        <div class="language-switch" role="group" aria-label="阅读语言">
+          <a data-lang="zh" lang="zh-CN" hreflang="zh" href="?lang=zh">中文</a>
+          <a data-lang="en" lang="en" hreflang="en" href="?lang=en" aria-label="English">EN</a>
+        </div>
+        <button class="menu-toggle" aria-label="菜单" aria-expanded="false" aria-controls="site-nav"><span></span><span></span></button>
+      </div>
+    </div>
   </header>
-  <script>
-    // The game link works even while the species database is still loading.
-    if (window.FieldLanguagePreference.current === 'en') {
-      const gameEntry = document.querySelector('.nav-waterlily');
-      gameEntry.href = 'https://yizhuzhiwudezhu.github.io/waterlily-pollination/?lang=en';
-      gameEntry.textContent = 'Water lily game';
-      gameEntry.title = 'Explore the blue water lily and guide a bee between flowers (in Chinese)';
-    }
-  </script>
   <main id="main" tabindex="-1"></main>
   <footer>
     <span>一株植物的株 · 从身边的一株开始观察</span>

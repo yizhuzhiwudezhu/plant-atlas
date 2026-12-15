@@ -6,11 +6,13 @@
  const views={sankey:['桑基图','带宽表示收录物种数量，层级从左到右或从上到下展开。'],tree:['分类树','读清每一个分类名称。选择节点后可展开、收起；双击进入该分支。'],sunburst:['旭日图','从中心走向外圈，分类逐级细分；扇区角度表示物种占比。'],force:['力导向图','拖动节点探索连接。节点位置和距离不表示分类等级、进化时间或亲缘距离。'],icicle:['冰柱图','用一层层矩形阅读分类。分支宽度表示物种数量，点击查看完整路径。'],treemap:['矩形树图','把物种数量变成面积。适合比较分支大小；完整归属可在下方查看。']};
  Object.assign(views,{radial:['放射树','沿着圆周阅读分类分支，可选择逐层放射或末端对齐。'],pack:['圆形打包','嵌套圆表示分类包含关系。双击圆进入分支；外圈含留白，精确数量以数字为准。'],bubble:['气泡图','每个气泡是一条当前可见的末端分支，面积按收录物种数量计算。'],game:['碰撞漫游','鼠标推开普通物种球；随机抽中的物种换色跃出，停下来等待点击。']});
  const rankLabels=['界','门','纲','亚纲','目','科','属','种'].map(t),colorKeys=['Magnoliidae','Polypodiinae','Lycopodiidae','Equisetidae','Pinidae','Cycadidae','Ginkgoidae','Fungi','Gnetidae'];
- const palettes={branch:['#66986e','#6593a2','#8aa06a','#7d879b','#aaa06c','#ad9561','#87a67e','#bd8966'],blue:['#397e91','#6a91ba','#5fa896','#817ba6','#547db1','#719ca3','#77a7b4','#c49472'],earth:['#8b965d','#b49a6b','#789279','#9c7c6e','#aa9752','#b27c4e','#808963','#bf8279'],contrast:['#0072b2','#009e73','#cc79a7','#e69f00','#8064a2','#b85120','#427638','#a84257'],quiet:['#6c9676','#6c9676','#6c9676','#6c9676','#6c9676','#6c9676','#6c9676','#bd8966']};
+ const palettes={branch:['#438465','#537e93','#94a35e','#726c8d','#bb9345','#975d46','#57978c','#bc744e'],blue:['#397e91','#6a91ba','#5fa896','#817ba6','#547db1','#719ca3','#77a7b4','#c49472'],earth:['#8b965d','#b49a6b','#789279','#9c7c6e','#aa9752','#b27c4e','#808963','#bf8279'],contrast:['#0072b2','#009e73','#cc79a7','#e69f00','#8064a2','#b85120','#427638','#a84257'],quiet:['#6c9676','#6c9676','#6c9676','#6c9676','#6c9676','#6c9676','#6c9676','#bd8966']};
  for(const [key,color] of Object.entries({branch:'#8e79a8',blue:'#588691',contrast:'#985d8a',earth:'#91745c',quiet:'#6c9676'}))palettes[key].push(color);
  palettes.contrast2=['#c34b25','#167c59','#864b9c','#af8614','#237bad','#c0476a','#4d7d28','#6854a2','#258983','#95621f','#b03747','#597033'];
  const state={view:'sankey',layout:'default',depth:4,hiddenThrough:2,sort:'count',density:'comfortable',labels:en?'scientific':'chinese',labelPolicy:'auto',lines:'curve',palette:'branch',query:'',kind:'all',scope:'life',selected:null,collapsed:new Set(),transform:d3.zoomIdentity};
  let taxa,map,root,orderColors,matched=new Set(),svg,layer,zoom,width,height,forceDrag=false,searchTimer,activeSimulation,labelFrame,treeFit;
+ const covers = new Map((window.LIBRARY?.plants || []).map(plant => [plant.id, plant.cover]));
+ let listedQuery, listedKind;
  const forcePositions=new Map(),gameSeen=new Set(),gamePositions=new Map();
  let gamePaused=matchMedia('(prefers-reduced-motion: reduce)').matches,gameNodes=[],gameGroups,gamePool=[],gameChosenId=null,gameOpenedId=null,gameFrame=null,gameJump=null,gameBounds;
  const gamePointer={x:0,y:0,active:false,radius:220*2/3,strength:48};
@@ -26,7 +28,7 @@
   bindControls();updateSearch();render(true);$('#loading').hidden=true;window.AtlasAnalytics?.graph(state.view,'default');
   let resizeTimer;new ResizeObserver(()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>render(true),120);}).observe($('#stage'));
   document.addEventListener('visibilitychange',()=>{if(state.view!=='game')return;if(document.hidden){gamePointer.active=false;activeSimulation?.stop();}else if(!gamePaused)activeSimulation?.alpha(.3).alphaTarget(.3).restart();});
- }catch(error){$('#loading').textContent=en?'Unable to load the atlas. '+error.message+' Open the local preview using the 6.0 launcher.':'加载失败：'+error.message+'。请通过“打开6.0版.cmd”启动，不要直接双击HTML文件。';console.error(error);}
+ }catch(error){$('#loading').textContent=en?'Unable to load the atlas. '+error.message+' Open the local preview using the 7.0 launcher.':'加载失败：'+error.message+'。请通过“打开7.0版.cmd”启动，不要直接双击HTML文件。';console.error(error);}
 
  function localName(n){
   if(!en)return n.chinese;
@@ -53,12 +55,40 @@
  }
  function updateSearch(){
   const a=map.get(state.selected),j=$('#open-archive');j.hidden=!(a?.isArchive);if(!j.hidden)j.href=archiveURL(a.speciesIds[0]);
+  const selectedId = a?.isArchive ? a.speciesIds[0] : null;
+  // Keep loaded thumbnails and keyboard focus when only the selection changed.
+  if (listedQuery === state.query && listedKind === state.kind) {
+   for (const button of $('#species-list').querySelectorAll('button')) {
+    const selected = button.dataset.species === selectedId;
+    if (button.classList.contains('selected') === selected) continue;
+    button.classList.toggle('selected', selected);
+    button.setAttribute('aria-pressed', String(selected));
+   }
+   return;
+  }
+  listedQuery = state.query;
+  listedKind = state.kind;
   const terms=state.query.toLocaleLowerCase().trim().split(/\s+/).filter(Boolean);
   matched=new Set(taxa.filter(t=>(state.kind==='all'||t.recordKind===state.kind)&&terms.every(term=>[t.name,t.scientificName,t.group,en?window.AtlasLocale.t(t.group):t.group,...(t.aliases||[]),...t.ranks.flatMap(r=>[r.chinese,r.scientific])].join(' ').toLocaleLowerCase().includes(term))).map(t=>t.id));
   $('#result-count').textContent=(en?`${matched.size} of ${taxa.length} records`:`匹配 ${matched.size} 种 / 全库 ${taxa.length} 种`);
   $('#focus-matches').disabled=!(state.query||state.kind!=='all')||matched.size===0;
   $('#empty').hidden=matched.size>0;
-  $('#species-list').innerHTML=taxa.filter(t=>matched.has(t.id)).sort((a,b)=>(en?a.scientificName.localeCompare(b.scientificName,'en'):a.name.localeCompare(b.name,'zh-Hans-CN-u-co-pinyin',{numeric:true}))||a.id.localeCompare(b.id)).map(t=>`<button data-species="${escape(t.id)}" class="${state.selected===speciesNode(t.id)?.id?'selected':''}"><span>${escape(en?t.scientificName:t.name)}</span><small>${escape(en?t.name:t.scientificName)}</small></button>`).join('')||`<p class="small-note">${t('没有匹配的物种。')}</p>`;
+  const rows = taxa.filter(taxon => matched.has(taxon.id));
+  rows.sort((a, b) => {
+   const order = en ? a.scientificName.localeCompare(b.scientificName, 'en')
+                    : a.name.localeCompare(b.name, 'zh-Hans-CN-u-co-pinyin', {numeric:true});
+   return order || a.id.localeCompare(b.id);
+  });
+  $('#species-list').innerHTML = rows.map(taxon => {
+   const cover = covers.get(taxon.id);
+   const selected = selectedId === taxon.id;
+   const name = en ? taxon.scientificName : taxon.name;
+   const subtitle = en ? taxon.name : taxon.scientificName;
+   return `<button data-species="${escape(taxon.id)}" aria-pressed="${selected}" class="${selected ? 'selected' : ''}">
+    ${cover ? `<img loading="lazy" decoding="async" width="44" height="44" src="../${escape(cover)}" alt="">` : ''}
+    <span>${escape(name)}</span><small>${escape(subtitle)}</small>
+   </button>`;
+  }).join('') || `<p class="small-note">${t('没有匹配的物种。')}</p>`;
   $('#species-list').querySelectorAll('button').forEach(b=>b.onclick=()=>{const n=speciesNode(b.dataset.species);if(!isInsideScope(n))state.scope='life';state.depth=7;$('#depth').value='7';for(const p of lineage(n))state.collapsed.delete(p.id);selectNode(n);render(true);});
  }
  function speciesNode(id){return [...map.values()].find(n=>n.isArchive&&n.speciesIds.includes(id));}
@@ -94,7 +124,7 @@
  }
  function updateSelection(){
   const chosen=map.get(state.selected);const archive=chosen?.isArchive?taxa.find(t=>t.id===chosen.speciesIds[0]):null;const jump=$('#open-archive');jump.hidden=!archive;if(archive)jump.href=archiveURL(archive.id);else jump.removeAttribute('href');
-  const n=map.get(state.selected);if(!n){$('#focus').disabled=true;$('#toggle-branch').hidden=true;$('#selection-copy').innerHTML=en?`<p class="eyebrow">${state.query||state.kind!=='all'?matched.size+' matching records':'Choose a node'}</p><h3>Follow a name along its branch</h3><p>Select a node or a name in the list to see its classification, count and sources.</p>`:'<p class="eyebrow">'+(state.query||state.kind!=='all'?'当前匹配 '+matched.size+' 个物种':'选择一个节点')+'</p><h3>从一个名字，走进它的分支。</h3><p>点击图中节点或左侧物种，查看中英文分类、数量与来源。</p>';return;}
+  const n=map.get(state.selected);if(!n){$('#focus').disabled=true;$('#toggle-branch').hidden=true;$('#selection-copy').innerHTML=en?`<p class="eyebrow">${state.query||state.kind!=='all'?matched.size+' matching records':'Choose a node'}</p><h3>Follow a name along its branch</h3><p>Select a node or a name in the list to see its classification, count and sources.</p>`:'<p class="eyebrow">'+(state.query||state.kind!=='all'?'当前匹配 '+matched.size+' 个物种':'选择一个节点')+'</p><h3>从一个名字，走进它的分支。</h3><p>点选图中节点或列表里的物种，查看分类、数量与来源。</p>';return;}
   const species=n.isArchive?taxa.find(t=>t.id===n.speciesIds[0]):null;
   if(state.view==='game'&&species?.id===gameChosenId&&gameOpenedId!==species.id){$('#focus').disabled=true;$('#toggle-branch').hidden=true;$('#selection-copy').innerHTML=en?'<p class="eyebrow">Meet a species</p><h3>Find the highlighted bubble</h3><p>It will come to rest. Select it to open the record; the other bubbles move away from the pointer.</p>':'<p class="eyebrow">随机认识一个物种</p><h3>找到那颗换了颜色的物种球。</h3><p>它跃出后会停在原地，点击它查看物种档案。其它球会给鼠标让路。</p>';return;}
   const matchCount=n.speciesIds.filter(id=>matched.has(id)).length;
@@ -114,6 +144,7 @@
  function render(resetFit=false){
   if(!svg)return;if(gameFrame)cancelAnimationFrame(gameFrame);gameFrame=null;gameJump=null;gamePointer.active=false;svg.on('.plant-game',null);activeSimulation?.stop();activeSimulation=null;width=$('#stage').clientWidth; height=$('#chart').clientHeight;svg.attr('data-view',state.view).attr('data-palette',state.palette);svg.attr('viewBox',`0 0 ${width} ${height}`);layer.selectAll('*').remove();$('#tooltip').hidden=true;
   treeFit=null;const h=hierarchy();({sankey:drawSankey,tree:drawTree,radial:drawTree,pack:drawPack,bubble:drawBubble,game:drawGame,sunburst:drawSunburst,force:drawForce,icicle:drawIcicle,treemap:drawTreemap}[state.view])(h);
+  $('#view-description').textContent = t(views[state.view][1]);
   $('#game-tools').hidden=state.view!=='game';$('#hiddenThrough').disabled=state.view==='game';$('#depth').disabled=state.view==='game';
   $('#palette-buttons').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.palette===state.palette)));svg.attr('aria-label',t(views[state.view][0])+(en?': ':'：')+t(views[state.view][1]));
   $('#breadcrumb').innerHTML=lineage(map.get(state.scope)).map(n=>`<button data-scope="${n.id}">${escape(localName(n))}</button>`).join('<span>›</span>');$('#breadcrumb').querySelectorAll('button').forEach(b=>b.onclick=()=>enterScope(map.get(b.dataset.scope)));
@@ -170,6 +201,24 @@
   nodes.append('circle').attr('r',n=>n.data.id==='life'?34:n.children?6:4.5).attr('fill',n=>state.collapsed.has(n.data.id)?'white':nodeColor(n.data)).attr('stroke',n=>nodeColor(n.data)).attr('stroke-width',n=>n.data.id==='life'?3:1.5);
   nodes.filter(n=>n.data.id!=='life').append('text').attr('class','node-label').attr('x',n=>radial?0:9).attr('y',vertical?-12:4).attr('transform',n=>radial?radialLabelTransform(n):null).attr('text-anchor',n=>radial&&n.x>Math.PI?'end':vertical?'middle':'start').text(n=>`${nodeLabel(n.data)} · ${n.data.count}${n.data.contextStub||state.collapsed.has(n.data.id)?' ＋':''}`);
   const core=nodes.filter(n=>n.data.id==='life');core.append('text').attr('class','root-label').attr('text-anchor','middle').attr('y',-4).text(t('收录物种'));core.append('text').attr('class','root-label root-count').attr('text-anchor','middle').attr('y',16).text(root.count);
+  if (radial) {
+   // Labels stay at 12 screen pixels as the tree scales. Reserve their space
+   // before fitting, otherwise names near the rim can extend past the canvas.
+   const radius = Math.max(1, ...h.descendants().map(node => node.y));
+   const labels = nodes.selectAll('.node-label').style('font-size', '12px');
+   let side = 24, end = 24;
+   labels.each(function(node) {
+    const extent = this.getComputedTextLength() + 20;
+    side = Math.max(side, Math.abs(Math.sin(node.x)) * extent);
+    end = Math.max(end, Math.abs(Math.cos(node.x)) * extent);
+   });
+   side = Math.min(side, width * .31);
+   end = Math.min(end, height * .31);
+   treeFit = {
+    x: -radius, y: -radius, w: 2 * radius, h: 2 * radius,
+    left: side, right: side, top: end, bottom: end
+   };
+  }
  }
  function drawSunburst(h){
   const radius=Math.max(210,Math.min(width,height)/2-25);d3.partition().size([2*Math.PI,radius])(h);const group=layer.append('g');
@@ -370,8 +419,11 @@
   $('#search').oninput=()=>{clearTimeout(searchTimer);searchTimer=setTimeout(()=>{const oldDepth=state.depth,oldScope=state.scope;state.query=$('#search').value.trim();state.scope='life';state.selected=null;if(state.query){let deepest=0;for(const t of taxa)for(let i=0;i<t.ranks.length;i++)if(state.query.toLowerCase().split(/\s+/).some(term=>[t.ranks[i].chinese,t.ranks[i].scientific].some(s=>s.toLowerCase().includes(term))))deepest=Math.max(deepest,i);state.depth=Math.max(4,deepest,state.hiddenThrough+1);$('#depth').value=String(state.depth);state.collapsed.clear();}updateSearch();render(state.depth!==oldDepth||state.scope!==oldScope);},160);};
   
   for(const key of ['layout','depth','hiddenThrough','sort','labels','labelPolicy','lines'])$('#'+key).onchange=()=>{state[key]=['depth','hiddenThrough'].includes(key)?Number($('#'+key).value):$('#'+key).value;if(key==='hiddenThrough'&&state.hiddenThrough>=state.depth){state.depth=state.hiddenThrough+1;$('#depth').value=String(state.depth);}if(key==='depth'&&state.depth<=state.hiddenThrough){state.hiddenThrough=state.depth-1;$('#hiddenThrough').value=String(state.hiddenThrough);}if(key==='depth'||key==='hiddenThrough')state.collapsed.clear();render(true);};
-  if(matchMedia('(max-width:700px)').matches){$('#settings').hidden=true;$('#settings-toggle').setAttribute('aria-expanded','false');$('#settings-toggle').textContent=t('显示设置 ⌄');}
-  $('#settings-toggle').onclick=()=>{const open=$('#settings').hidden;$('#settings').hidden=!open;$('#settings-toggle').setAttribute('aria-expanded',String(open));$('#settings-toggle').textContent=t(open?'显示设置 ⌃':'显示设置 ⌄');};
+  $('#settings-toggle').onclick = () => {
+   const settings = $('#settings');
+   settings.hidden = !settings.hidden;
+   $('#settings-toggle').setAttribute('aria-expanded', String(!settings.hidden));
+  };
   $('#zoom-in').onclick=()=>svg.call(zoom.scaleBy,1.25);$('#zoom-out').onclick=()=>svg.call(zoom.scaleBy,.8);$('#fit').onclick=fit;
   $('#game-random').onclick=event=>{const plant=AtlasExtras.nextPlant(gamePool,gameSeen);if(plant)beginGameJump(plant.id,event);};
   $('#game-restart').onclick=()=>{gameSeen.clear();state.selected=null;gameChosenId=gameOpenedId=null;gamePositions.clear();updateSearch();render(true);};

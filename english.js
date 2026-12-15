@@ -12,7 +12,6 @@ window.FieldLanguages = (() => {
   function languageURL(which) {
     return window.FieldLanguagePreference.languageURL(which);
   }
-  function openChinese() { location.assign(languageURL('zh')); }
   function translate(id,source,path) { return (path ? window.EnglishRecordFields?.[id]?.[path] : undefined) ?? words[id]?.[source] ?? source ?? ''; }
   function registerTables() {
     words=window.EnglishFieldNotes;
@@ -70,7 +69,7 @@ window.FieldLanguages = (() => {
     const set=(selector,message)=>{document.querySelector(selector).textContent=message;};
     const attr=(selector,key,message)=>{document.querySelector(selector).setAttribute(key,message);};
     set('.skip','Skip to content');set('.brand small','Plant observation archive');attr('.brand','lang','zh-CN');attr('.brand small','lang','en');
-    set('.nav-index','Home');set('.nav-classification','Taxonomy');set('.nav-atlas','Atlas');set('.nav-bilibili','Bilibili ↗');
+    set('.nav-index','Home');set('.nav-classification','Taxonomy');set('.nav-atlas','Atlas');attr('.menu-toggle','aria-label','Menu');
     attr('.topbar nav','aria-label','Main navigation');
     attr('.nav-classification','title','Search the taxonomy database');attr('.nav-atlas','title','Explore the interactive atlas');
     set('footer>span','一株植物的株 · Start observing with a plant nearby');
@@ -173,5 +172,5 @@ window.FieldLanguages = (() => {
       ${taxonomy(p)}${full?companionSection(p):''}${sources(p,full)}</div></div>`;
     renderRecord(main, p, selected, true, reuseShell, header, body);
   }
-  return {updateShell,ready,detail,hasTranslation,translate,titleFor,index:(main,plants)=>window.EnglishIndex.render({main,plants,hasTranslation,translate,titleFor,openChinese})};
+  return {updateShell,ready,detail,hasTranslation,translate,titleFor,index:(main,plants)=>window.EnglishIndex.render({main,plants,hasTranslation,translate,titleFor})};
 })();

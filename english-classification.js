@@ -136,7 +136,7 @@
           hints.push('Group: '+distinct([r.group,p.group]).map(v=>marked(v,terms)).join(' · '));
         }
       }
-      return `<a class="taxonomy-leaf" href="${window.CatalogModel.resultHref(p, matches)}"><span>${marked(p.scientificName||p.name,terms)}</span>
+      return `<a class="taxonomy-leaf" href="${window.CatalogModel.resultHref(p, matches)}"><img loading="lazy" src="${escape(p.cover)}" alt=""><span>${marked(p.scientificName||p.name,terms)}</span>
         <small lang="zh-CN">${marked(p.name,terms)}</small><span aria-hidden="true">↗</span>
         ${distinct(hints).map(h=>'<small class="companion-hit">'+h+'</small>').join('')}</a>`;
     }
@@ -175,7 +175,7 @@
       <h1 class="en-database-title">Taxonomy database</h1></section>
       <section class="classification-database database-compact en-taxonomy" aria-label="Taxonomy database">
       <p>${records.length} observation records · ${summaries.join(' · ')}</p>
-      <form class="search" role="search"><span aria-hidden="true">⌕</span>
+      <form class="search" role="search">${FieldGuide.icon("search")}
       <label class="sr-only" for="taxonomy-search">Search the taxonomy database</label>
       <input type="search" id="taxonomy-search" autocomplete="off" placeholder="Search a name, taxonomic group or record ID…"></form>
       <div class="sort-line"><label>Group <select data-group><option value="">All groups</option>${options(records.map(r=>r.group))}</select></label>

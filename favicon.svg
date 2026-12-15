@@ -1,1 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#183f35"/><text x="32" y="45" text-anchor="middle" font-size="42" font-family="serif" fill="#fff">株</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 50 56" fill="#173f31" aria-hidden="true">
+          <path d="M5 53Q19 28 38 12" fill="none" stroke="#173f31" stroke-width="2.1" stroke-linecap="round"/>
+          <path d="M32 18Q30 8 46 1C46 9 41 16 32 18ZM25 26Q16 19 25 5C30 11 30 19 25 26ZM27 24Q35 15 49 19Q40 30 27 24ZM17 35Q7 28 14 14Q22 21 17 35ZM19 34Q31 24 43 31Q34 41 19 34ZM10 44Q0 40 3 26Q12 32 10 44ZM11 44Q23 36 34 43Q23 51 11 44Z"/>
+        </svg>

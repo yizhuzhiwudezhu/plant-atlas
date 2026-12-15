@@ -19,7 +19,7 @@
   const normalized = value => String(value ?? '').normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase();
   const href = p => '#plant/' + encodeURIComponent(p.id);
 
-  function render({main, plants, hasTranslation, translate, titleFor, openChinese}) {
+  function render({main, plants, hasTranslation, translate, titleFor}) {
     document.title = 'Species index · 一株植物的株';
     const home = window.HomeModel, taxonomy = window.EnglishClassification;
     const ordered = window.CatalogModel.sort(plants, 'newest', 'desc');
@@ -49,49 +49,8 @@
     function optionName(rank,o) {
       return rank==='group' ? groups[o.key] || o.name : o.latin || 'Not supplied';
     }
-    const kingdoms=home.options(plants,'kingdom').sort((a,b)=>
-      Number(b.key==='Plantae')-Number(a.key==='Plantae') || alphabet.compare(a.latin,b.latin));
     let words=[];
-    main.innerHTML = `<section class="intro"><div><p class="eyebrow">A growing archive of nature observations</p>
-      <h1>Discover nature, one plant at a time.</h1>
-      <p class="intro-text">The plants we pass by, pause beside and take a closer look at are all recorded here.</p>
-      </div><div class="intro-overview"><div class="stats"><div><strong>${ordered.length}</strong><span>species, and counting</span></div></div>
-      <button type="button" class="random-species" ${plants.length?'':'disabled'}>Meet a random species <span aria-hidden="true">↗</span></button></div></section>
-      <div class="workspace home-workspace en-home-workspace"><aside class="sidebar home-sidebar" id="home-filters" aria-label="Taxonomy filters">
-        <p class="eyebrow">BROWSE THE COLLECTION</p><h2>Filter by taxonomy</h2>
-        ${[{key:'',name:'All species',count:plants.length},...kingdoms.map(o=>({...o,name:optionName('kingdom',o)}))].map(o=>`<button type="button" class="category" data-kingdom="${escape(o.key)}"><span>${escape(o.name)}</span><span>${o.count}</span></button>`).join('')}
-        ${filterRanks.map(rank=>`<div class="rank-filter"><label for="${rank}-select">${rankNames[rank]}</label>
-          <input id="${rank}-search" type="search" autocomplete="off" placeholder="Find ${plural[rank]}…" aria-label="Search ${plural[rank]}">
-          <select id="${rank}-select" data-rank="${rank}"></select></div>`).join('')}
-        <a class="full-taxonomy-link" href="#classification">Open the taxonomy database ↗</a>
-        <button type="button" class="mobile-filter-done">Show results</button></aside>
-      <section class="catalog en-catalog" aria-label="Species index">
-        <form class="search" role="search"><span aria-hidden="true">⌕</span>
-          <label class="sr-only" for="search">Search the species index</label>
-          <input id="search" type="search" autocomplete="off" placeholder="Search names, taxonomic groups or field notes…" value="${escape(browse.query)}"><kbd>/</kbd></form>
-        <div class="toolbar"><div><h2>Species index</h2><span class="en-result-count" role="status"></span></div>
-          <div class="catalog-controls"><div class="view-switch" role="group" aria-label="Browse style">
-            <button type="button" data-view="cards">Species cards</button><button type="button" data-view="tree">Taxonomy tree</button></div>
-            <button type="button" class="mobile-filter-toggle" aria-controls="home-filters" aria-expanded="false">Filters</button></div></div>
-        <div class="active-filters" aria-label="Active taxonomy filters"></div>
-        <div class="sort-line"><label>Sort by <select id="archive-sort"><option value="newest">Publication date</option><option value="name">Species name</option>
-          <option value="taxonomy">Taxonomic name</option><option value="count">Records in branch</option></select></label>
-          <label>Order <select id="sort-direction"><option value="asc">Ascending</option><option value="desc">Descending</option></select></label>
-          <label class="mobile-layout-control">Cards <select id="mobile-layout"><option value="double">Two columns</option><option value="large">Large cards</option></select></label></div>
-        <div class="filter-line en-index-controls">
-          <label><input type="checkbox" class="en-drawings" ${browse.drawings?'checked':''}> With sketches</label>
-          ${samples.length<plants.length?`<label><input type="checkbox" class="en-only" ${browse.translatedOnly ? 'checked' : ''}> English field notes (${samples.length})</label>`:''}
-          <button type="button" class="en-reset">Reset filters</button><button type="button" class="en-chinese">Chinese index ↗</button></div>
-        <div class="view-options"><div id="tree-controls" hidden><button type="button" data-expand>Expand all</button><button type="button" data-collapse>Collapse all</button></div></div>
-        <div class="en-results" id="results"></div>
-        <button type="button" id="load-more" aria-controls="results" hidden>Load more</button>
-        <nav id="pagination" class="pagination" aria-label="Index pages"><label id="page-size-control">Per page
-          <select aria-label="Records per page">${[10,20,50].map(size => `<option value="${size}" ${size === browse.size ? 'selected' : ''}>${size}</option>`).join('')}</select></label>
-          <div id="pagination-buttons" class="pagination-buttons"><button type="button" data-step="-1">Previous</button>
-            <form class="page-jump"><input type="text" name="page" inputmode="numeric" enterkeyhint="go" autocomplete="off"><span class="page-count"></span><button>Go</button></form>
-            <span class="single-page" hidden>1 / 1</span><button type="button" data-step="1">Next</button></div>
-        </nav></section></div>`;
-
+    FieldGuide.home(main, plants, browse, true, samples.length);
     const catalog = main.querySelector('.en-catalog');
     const results = catalog.querySelector('.en-results');
     const more = catalog.querySelector('#load-more');
@@ -120,16 +79,16 @@
     const hit=value=>taxonomy.marked(value,words);
     function card(p) {
       const title = titleFor(p);
-      const summary = hasTranslation(p.id) ? translate(p.id, p.summary, 'summary') : '';
-      const classification = [p.orderLatin, p.familyLatin, p.genusLatin].filter(Boolean).join(' / ');
+      const classification = [p.familyLatin, p.genusLatin].filter(Boolean).join(' · ');
       const companions=words.length?records.get(p.id).related.filter(o=>words.some(w=>normalized([o.name,o.english,o.scientific].join(' ')).includes(w))):[];
       return `<a class="plant-card" href="${window.CatalogModel.resultHref(p, companions)}"><div class="card-image"><img src="${escape(p.cover)}" alt="${escape(p.scientificName || p.name)}" loading="lazy">
         ${groups[p.group] ? `<span class="image-label">${hit(groups[p.group])}</span>` : ''}
         ${p.drawings?.length ? '<span class="drawing-label">Sketches</span>' : ''}</div>
         <div class="card-body">${companions.map(o=>`<small class="companion-hit">${o.visitTitle ? 'Also in “' + escape(o.visitTitle) + '”' : p.video&&!isBilibiliProfile(p)?'Also featured in this video':'Also in this observation'}: ${[...new Set([o.english,o.scientific,o.name].filter(Boolean))].map(hit).join(' · ')}</small>`).join('')}
-        <p class="card-family">${hit(classification)}</p><h3>${hit(title)}<span aria-hidden="true">↗</span></h3>
+          <h3>${hit(title)}<span aria-hidden="true">↗</span></h3>
           <p class="en-original-name" lang="zh-CN">${hit(p.name)}</p>
-          ${summary && summary !== p.summary ? `<p class="card-description">${hit(summary)}</p>` : ''}
+          <p class="card-family">${hit(classification)}</p>
+          ${hasTranslation(p.id) && p.summary ? `<p class="card-description">${hit(translate(p.id,p.summary,'summary'))}</p>` : ''}
           ${samples.length<plants.length?`<small class="en-note-status">${hasTranslation(p.id) ? 'Field notes in English' : 'Field notes in Chinese'}</small>`:''}</div></a>`;
     }
     function update(append = false) {
@@ -141,7 +100,8 @@
       const chips = selectedRanks.map(rank=>({rank,label:rank==='group'?groups[browse.group]||browse.group:
         browse[rank].split('|').at(-1).replace('__empty__','Not supplied')}));
       catalog.querySelector('.active-filters').innerHTML=chips.map(c=>`<button type="button" data-clear="${c.rank}" aria-label="Remove ${rankNames[c.rank]} filter: ${escape(c.label)}">${rankNames[c.rank]} · ${escape(c.label)} ×</button>`).join('');
-      catalog.querySelector('.toolbar h2').textContent=chips.at(-1)?.label||'Species index';
+      catalog.querySelector('.toolbar h2').textContent='Species index';
+      FieldGuide.updateFilters(main, browse, true);
       for(const button of side.querySelectorAll('[data-kingdom]')) {
         const active=button.dataset.kingdom===browse.kingdom;
         button.classList.toggle('active',active);button.setAttribute('aria-pressed',active);
@@ -154,7 +114,7 @@
       browse.page = page.current;
       browse.firstPage = Math.min(browse.firstPage, browse.page);
       lastPage = page.totalPages;
-      catalog.querySelector('.en-result-count').textContent = `${matched.length} of ${ordered.length} records`;
+      catalog.querySelector('.en-result-count').textContent = String(matched.length);
       const isTree = browse.view==='tree';
       catalog.querySelector('#tree-controls').hidden=!isTree;
       catalog.querySelector('#pagination').hidden=isTree||!page.total;
@@ -199,7 +159,6 @@
     catalog.querySelector('#search').oninput = event => { browse.query = event.target.value; reset(); };
     catalog.querySelector('.en-only')?.addEventListener('change',event=>{browse.translatedOnly=event.target.checked;reset();});
     catalog.querySelector('.en-drawings').onchange = event => { browse.drawings=event.target.checked;reset(); };
-    catalog.querySelector('.en-chinese').onclick = () => openChinese();
     catalog.querySelector('#pagination select').onchange = event => { browse.size = Number(event.target.value); reset(false); };
     main.querySelector('.random-species').onclick = () => { if(plants.length) location.hash=href(plants[Math.floor(Math.random()*plants.length)]); };
     function changeRank(rank,value) {
@@ -247,15 +206,6 @@
         node.open=open;treeOpen.set(node.dataset.treeKey,open);
       });
     }
-    const toggle=catalog.querySelector('.mobile-filter-toggle'),workspace=main.querySelector('.en-home-workspace');
-    function setFiltersOpen(open) {
-      workspace.classList.toggle('filters-open',open);
-      toggle.setAttribute('aria-expanded',open);
-      (open?side.querySelector('[data-kingdom]'):toggle).focus({preventScroll:true});
-    }
-    toggle.onclick=()=>setFiltersOpen(toggle.getAttribute('aria-expanded')!=='true');
-    side.querySelector('.mobile-filter-done').onclick=()=>setFiltersOpen(false);
-    side.onkeydown=e=>{if(e.key==='Escape'&&workspace.classList.contains('filters-open')){e.preventDefault();setFiltersOpen(false);}};
     pager.onclick = event => {
       const button = event.target.closest('[data-step]');
       if (button && !button.disabled) go(browse.page + Number(button.dataset.step));

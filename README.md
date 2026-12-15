@@ -2,7 +2,7 @@
 
 从一株植物，认识一片自然。这里收录植物与真菌的实地观察，用照片、观察笔记、自然手绘和视频记录它们的形态与生活。
 
-Follow field observations of plants and fungi through photographs, notes, drawings and videos. Each record follows the subject of one video.
+Explore plants and fungi through field notes, photographs, drawings and videos. Some records follow the same species across several visits.
 
 [浏览中文网站](https://yizhuzhiwudezhu.github.io/plant-atlas/?lang=zh) · [Visit the English site](https://yizhuzhiwudezhu.github.io/plant-atlas/?lang=en)
 
@@ -13,7 +13,7 @@ Follow field observations of plants and fungi through photographs, notes, drawin
 | 图鉴与物种详情 · Field guide and species records | [物种索引](https://yizhuzhiwudezhu.github.io/plant-atlas/?lang=zh) | [Field guide](https://yizhuzhiwudezhu.github.io/plant-atlas/?lang=en) |
 | 分类层级与数据下载 · Classification and downloads | [分类查找](https://yizhuzhiwudezhu.github.io/plant-atlas/?lang=zh#classification) | [Taxonomy](https://yizhuzhiwudezhu.github.io/plant-atlas/?lang=en#classification) |
 | 物种之间的分类关系 · Interactive views of species relationships | [图谱](https://yizhuzhiwudezhu.github.io/plant-atlas/?lang=zh#atlas) | [Atlas](https://yizhuzhiwudezhu.github.io/plant-atlas/?lang=en#atlas) |
-| 动画与蜜蜂授粉挑战 · Animation and bee pollination challenge | [睡莲小游戏](https://yizhuzhiwudezhu.github.io/waterlily-pollination/?lang=zh) | [Water lily game](https://yizhuzhiwudezhu.github.io/waterlily-pollination/?lang=en) |
+| 植物游戏与相关档案 · Games and field notes | [花间实验室](https://yizhuzhiwudezhu.github.io/plant-atlas/?lang=zh#lab) | [Flower Lab](https://yizhuzhiwudezhu.github.io/plant-atlas/?lang=en#lab) |
 
 ## 独立小游戏 · Standalone games
 

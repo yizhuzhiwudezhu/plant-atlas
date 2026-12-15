@@ -85,13 +85,10 @@ function publicationNote(record, language = 'zh', selected) {
 }
 
 function activityLink(record, language) {
-  if (record.id === 'adiantum-flabellulatum') {
-    const label = language === 'en' ? 'Play Fern Catapult (Chinese)' : '玩《蕨间弹射》';
-    return `<p class="record-activity"><a href="https://yizhuzhiwudezhu.github.io/fern-catapult-game/"><img src="${esc(record.cover)}" width="36" height="36" alt=""><span>${label}</span><span aria-hidden="true">→</span></a></p>`;
-  }
-  if (record.interactiveActivity !== 'waterlily') return '';
-  const label = language === 'en' ? 'How it works and the game (Chinese)' : '机制讲解和小游戏';
-  return `<p class="record-activity"><a href="https://yizhuzhiwudezhu.github.io/waterlily-pollination/?lang=${language}"><img src="${esc(record.cover)}" width="36" height="36" alt=""><span>${label}</span><span aria-hidden="true">→</span></a></p>`;
+  const game = Catalog.activities(language).find(g => g.plantId === record.id || g.key === record.interactiveActivity);
+  if (!game) return '';
+  const label = language === 'en' ? `Play ${game.title} (Chinese)` : `玩《${game.title}》`;
+  return `<p class="record-activity"><a href="${game.href}" target="_blank" rel="noopener noreferrer"><img src="${esc(record.cover)}" width="36" height="36" alt=""><span>${esc(label)}</span><span aria-hidden="true">↗</span></a></p>`;
 }
 
 function horticulturalLabel(p){
@@ -158,7 +155,7 @@ function taxonomyTree(items,openThrough=3,query='',filters={},sortMode='name',di
   for(const p of items){let node=root;const rows=[...taxonomyRows(p).filter(r=>r[0]!=='种'),['种','Species',p.name,p.scientificName]];const selectedRanks={'界':'kingdom','亚纲':'subclass','目':'order','科':'family','属':'genus'};const selectedDepth=rows.reduce((last,row,i)=>filters[selectedRanks[row[0]]]?i:last,-1);const target=Math.max(Home.searchDepth(rows,query,[p.scientificName,...(p.aliases||[]),...(p.relatedPlants||[]).flatMap(o=>[o.name,o.scientific]),...visitKeywords(p)]),selectedDepth);rows.forEach((row,depth)=>{const key=row[0]+':'+(row[3]||row[2])+(depth===rows.length-1?':'+p.id:'');if(!node.children.has(key))node.children.set(key,{row,children:new Map(),count:0,searchOpen:false,filterHit:false});node=node.children.get(key);node.count++;const matchers={'界':['kingdom',Home.kingdomKey],'亚纲':['subclass',Home.subclassKey],'目':['order',Home.orderKey],'科':['family',Home.familyKey],'属':['genus',Home.genusKey]};const matcher=matchers[row[0]];if(matcher&&filters[matcher[0]]&&filters[matcher[0]]===matcher[1](p))node.filterHit=true;if(depth<target)node.searchOpen=true;});node.plant=p;}
   function leaf(n) {
     const result = companionResult(n.plant, query);
-    return `<a class="taxonomy-leaf" href="${result.href}"><span>${taxonHighlight(n.plant.name,query)}</span><i>${taxonHighlight(n.row[3],query)}</i><span>↗</span>${result.hint}</a>`;
+    return `<a class="taxonomy-leaf" href="${result.href}"><img loading="lazy" src="${esc(n.plant.cover)}" alt=""><span>${taxonHighlight(n.plant.name,query)}</span><i>${taxonHighlight(n.row[3],query)}</i><span>↗</span>${result.hint}</a>`;
   }
   function render(node,depth=0,path=''){return [...node.children.values()].sort(compareNodes).map(n=>n.plant?leaf(n):`<details class="taxonomy-node" data-tree-key="${esc(path+'/'+n.row[0]+':'+(n.row[3]||n.row[2]))}" ${(query.trim()?n.searchOpen:depth<openThrough)?'open':''}><summary><span>${taxonHighlight(n.row[2]||n.row[3],query,n.filterHit)}</span><i class="tree-latin">${taxonHighlight(n.row[3],query,n.filterHit)}</i><small>${esc(n.row[0])} · ${n.count} 个档案</small></summary><div>${render(n,depth+1,path+'/'+n.row[0]+':'+(n.row[3]||n.row[2]))}</div></details>`).join('');}
   return `<div class="taxonomy-tree">${render(root)}</div>`;
@@ -283,25 +280,7 @@ let homeTreeFilter='';
 function rememberHomeTree(){main.querySelectorAll('#results .taxonomy-node').forEach(n=>homeTreeState.set(n.dataset.treeKey,n.open));}
 function indexPage() {
   document.title = '植物观察 · 一株植物的株';
-  main.innerHTML = `<section class="intro"><div><p class="eyebrow">一份持续生长的自然观察档案</p><h1>从一株植物，<br class="mobile-break">认识一片自然。</h1><p class="intro-text">那些路过、停留、认真看过的植物，都记录在这里。</p></div><div class="intro-overview"><div class="stats"><div><strong>${String(plants.length).padStart(2,'0')}</strong><span>个物种，持续记录中</span></div></div><button id="random-species" class="random-species" ${plants.some(p=>p.id)?'':'disabled'} title="从当前物种档案中随机认识一个">随机认识一个物种 <span aria-hidden="true">↗</span></button></div></section>
-  <div class="workspace home-workspace"><aside class="sidebar home-sidebar" id="home-filters" aria-label="分类筛选"><p class="eyebrow">浏览目录</p><h2>按分类筛选</h2><button class="category" data-kingdom=""><span>全部物种</span><span>${plants.length}</span></button>${Home.options(plants,'kingdom').sort((a,b)=>(a.key==='Plantae'?-1:a.key==='Fungi'?0:1)-(b.key==='Plantae'?-1:b.key==='Fungi'?0:1)).map(k=>`<button class="category" data-kingdom="${esc(k.key)}"><span>${esc(k.name)}</span><span>${k.count}</span></button>`).join('')}
-  <div class="rank-filter"><label for="group-select">辅助类群 <small>Group</small></label><input type="search" id="group-search" aria-label="查找辅助类群" placeholder="查找辅助类群名称"><select id="group-select" aria-label="按辅助类群筛选"></select></div>
-  <div class="rank-filter"><label for="subclass-select">亚纲 <small>Subclass</small></label><input type="search" id="subclass-search" aria-label="查找亚纲" placeholder="查找亚纲名称"><select id="subclass-select" aria-label="按亚纲筛选"></select></div>
-  <div class="rank-filter"><label for="order-select">目 <small>Order</small></label><input type="search" id="order-search" aria-label="查找目" placeholder="查找目名称或科学名称"><select id="order-select" aria-label="按目筛选"></select></div>
-  <div class="rank-filter"><label for="family-select">科 <small>Family</small></label><input type="search" id="family-search" aria-label="查找科" placeholder="查找科名称或科学名称"><select id="family-select" aria-label="按科筛选"></select></div>
-  <div class="rank-filter"><label for="genus-select">属 <small>Genus</small></label><input type="search" id="genus-search" aria-label="查找属" placeholder="查找属名称或科学名称"><select id="genus-select" aria-label="按属筛选"></select></div>
-  <a class="full-taxonomy-link" href="#classification">查看完整分类查找 ↗</a><button class="mobile-filter-done" id="filter-done">查看结果</button></aside>
-  <section class="catalog" aria-label="首页"><form class="search" role="search"><span aria-hidden="true">⌕</span><label class="sr-only" for="search">搜索名称、学名、科属或观察关键词</label><input id="search" type="search" value="${esc(state.query)}" placeholder="搜索名称、学名、科属或观察关键词…" autocomplete="off"><kbd>/</kbd></form>
-  <div class="toolbar"><div><h2 id="result-heading">全部物种</h2><span id="result-count" role="status" aria-live="polite"></span></div><div class="catalog-controls"><div class="view-switch" role="group" aria-label="浏览方式"><button data-view="cards">▦ 图鉴</button><button data-view="tree">☷ 分类树</button></div><button class="mobile-filter-toggle" id="filter-toggle" aria-controls="home-filters" aria-expanded="false">筛选</button></div></div><div id="active-filters" class="active-filters" aria-label="当前筛选条件"></div><div class="sort-line"><label>排序 <select id="archive-sort"><option value="newest">发布时间</option><option value="name">物种名称</option><option value="taxonomy">分类名称</option><option value="count">种收录数</option></select></label><label>顺序 <select id="sort-direction"><option value="asc">升序</option><option value="desc">降序</option></select></label><label class="mobile-layout-control">图鉴 <select id="mobile-layout"><option value="double">双列</option><option value="large">大图</option></select></label></div><div class="filter-line"><label><input type="checkbox" id="drawings" ${state.drawings?'checked':''}> 有手绘记录</label><button id="reset">重置筛选</button></div><div class="view-options"><div id="tree-controls" hidden><button id="home-tree-expand">全部展开</button><button id="home-tree-collapse">全部收起</button></div></div><div id="results"></div>
-  <button type="button" id="load-more" aria-controls="results" hidden>继续加载</button>
-  <nav id="pagination" class="pagination" aria-label="物种列表分页"><label id="page-size-control">每页 <select id="page-size" aria-label="每页图鉴数量">${[10,20,50].map(n=>`<option value="${n}" ${n===state.pageSize?'selected':''}>${n}</option>`).join('')}</select> 个</label>
-    <div id="pagination-buttons" class="pagination-buttons">
-      <button type="button" data-step="-1">上一页</button>
-      <form class="page-jump"><input name="page" type="text" inputmode="numeric" enterkeyhint="go" autocomplete="off"><span class="page-count"></span><button type="submit">跳转</button></form>
-      <span class="single-page" hidden>1 / 1</span>
-      <button type="button" data-step="1">下一页</button>
-    </div>
-  </nav></section></div>`;
+  FieldGuide.home(main, plants, state);
   main.querySelector('#random-species').addEventListener('click',()=>{const pool=plants;if(pool.length)location.hash=link(pool[Math.floor(Math.random()*pool.length)]);});
   main.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>{state.view=b.dataset.view;results();}));
   main.querySelector('#sort-direction').value=state.sortDirection;main.querySelector('#sort-direction').onchange=e=>{state.sortDirection=e.target.value;state.page=1;results();};
@@ -310,7 +289,7 @@ function indexPage() {
   main.querySelector('#page-size').addEventListener('change',e=>{state.pageSize=Number(e.target.value);state.page=1;results();});
   main.querySelector('#home-tree-expand').addEventListener('click',()=>main.querySelectorAll('#results .taxonomy-node').forEach(n=>n.open=true));
   main.querySelector('#home-tree-collapse').addEventListener('click',()=>main.querySelectorAll('#results .taxonomy-node').forEach(n=>n.open=false));
-  main.querySelector('form').addEventListener('submit',e=>e.preventDefault());
+  main.querySelector('form.search').addEventListener('submit',e=>e.preventDefault());
   main.querySelector('#search').addEventListener('input',e=>{state.query=e.target.value;state.page=1;results();});
   main.querySelector('#drawings').addEventListener('change',e=>{state.drawings=e.target.checked;state.page=1;results();});
   main.querySelector('#reset').addEventListener('click',()=>{Object.assign(state,{query:'',kingdom:'',group:'',subclass:'',order:'',family:'',genus:'',drawings:false,page:1});main.querySelector('#search').value='';main.querySelector('#drawings').checked=false;main.querySelector('#group-search').value='';main.querySelector('#subclass-search').value='';main.querySelector('#order-search').value='';main.querySelector('#family-search').value='';main.querySelector('#genus-search').value='';results();});
@@ -320,10 +299,6 @@ function indexPage() {
   main.querySelector('#family-select').addEventListener('change',e=>{state.family=e.target.value;state.genus='';main.querySelector('#genus-search').value='';state.page=1;results();});
   main.querySelector('#genus-select').addEventListener('change',e=>{state.genus=e.target.value;state.page=1;results();});
   for(const rank of ['group','subclass','order','family','genus'])main.querySelector('#'+rank+'-search').addEventListener('input',()=>rankOptions(rank));
-  main.querySelector('#filter-toggle').addEventListener('click',e=>{const open=e.currentTarget.getAttribute('aria-expanded')!=='true';e.currentTarget.setAttribute('aria-expanded',open);main.querySelector('.home-workspace').classList.toggle('filters-open',open);});
-  function closeFilters(){main.querySelector('.home-workspace').classList.remove('filters-open');main.querySelector('#filter-toggle').setAttribute('aria-expanded','false');main.querySelector('#filter-toggle').focus();}
-  main.querySelector('#filter-done').addEventListener('click',closeFilters);
-  main.querySelector('#home-filters').addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();closeFilters();}});
   const pagination=main.querySelector('#pagination');
   function goToPage(number) {
     const anchor=pagination.querySelector('#pagination-buttons');
@@ -375,7 +350,16 @@ function rankOptions(rank) {
 }
 function catalogCard(p) {
   const result = companionResult(p, state.query);
-  return `<a class="plant-card" href="${result.href}"><div class="card-image"><img src="${esc(p.cover)}" alt="${esc(p.name)}实拍" loading="lazy"><span class="image-label">${esc(p.group)}</span>${p.drawings.length?'<span class="drawing-label">附手绘</span>':''}</div><div class="card-body">${result.hint}<p class="card-family">${[p.orderName,p.family,p.genus].filter(Boolean).map(esc).join(' <span>/</span> ')}</p><h3>${esc(p.name)}<span aria-hidden="true">↗</span></h3><p class="latin">${scientificLabel(p)}</p><p class="card-description">${esc(p.summary)}</p><div class="tags">${p.tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div></div></a>`;
+  return `<a class="plant-card" href="${result.href}">
+    <div class="card-image"><img src="${esc(p.cover)}" alt="${esc(p.name)}实拍" loading="lazy">
+      <span class="image-label">${esc(p.group)}</span>${p.drawings.length?'<span class="drawing-label">附手绘</span>':''}
+    </div>
+    <div class="card-body">${result.hint}
+      <h3>${esc(p.name)}<span aria-hidden="true">↗</span></h3>
+      <p class="latin">${scientificLabel(p)}</p>
+      <p class="card-family">${[p.family,p.genus].filter(Boolean).map(esc).join(' · ')}</p>
+      ${p.summary ? `<p class="card-description">${esc(p.summary)}</p>` : ''}
+    </div></a>`;
 }
 function results(append=false) {
   rememberHomeTree();
@@ -385,9 +369,10 @@ function results(append=false) {
   const filtered=Catalog.sort(Home.filter(searchPlants,state),state.sort,state.sortDirection,state.genus?'species':state.family?'genus':'family');const page=Home.page(filtered,state.page,state.pageSize);state.page=page.current;
   state.firstPage=Math.min(state.firstPage,page.current);
   const labels=[['kingdom','界',Home.options(plants,'kingdom')],['group','辅助类群',Home.options(plants,'group')],['subclass','亚纲',Home.options(plants,'subclass')],['order','目',Home.options(plants,'order')],['family','科',Home.options(plants,'family')],['genus','属',Home.options(plants,'genus')]].map(([key,rank,options])=>({key,rank,item:options.find(o=>o.key===state[key])})).filter(x=>x.item);
-  main.querySelector('#result-heading').textContent=labels.length?labels[labels.length-1].item.name:'全部物种';
-  main.querySelector('#result-count').textContent=`${filtered.length} / ${plants.length} 个档案`;
+  main.querySelector('#result-heading').textContent='物种图鉴';
+  main.querySelector('#result-count').textContent=String(filtered.length);
   main.querySelector('#active-filters').innerHTML=labels.map(x=>`<button data-clear="${x.key}" aria-label="取消${x.rank}筛选：${esc(x.item.name)}">${x.rank} · ${esc(x.item.name)} <span aria-hidden="true">×</span></button>`).join('');
+  FieldGuide.updateFilters(main, state, false);
   main.querySelectorAll('[data-kingdom]').forEach(b=>{const active=b.dataset.kingdom===state.kingdom;b.classList.toggle('active',active);b.setAttribute('aria-pressed',active);});
   const container=main.querySelector('#results');
   main.querySelectorAll('[data-view]').forEach(b=>{const active=b.dataset.view===state.view;b.classList.toggle('active',active);b.setAttribute('aria-pressed',active);});
@@ -447,11 +432,11 @@ function detailPage(id, selected, reuseShell = false) {
 
 function classificationPage() {
   document.title = '分类查找 · 一株植物的株';
-  main.innerHTML = `<section class="classification-intro classification-compact"><p class="eyebrow">CLASSIFICATION / 分类查找</p></section>
-  <section class="classification-database database-compact" aria-label="物种分类数据库"><p>目前收录 ${plants.length} 个物种档案：${plants.filter(p=>p.kingdom!=='真菌界').length} 种植物、${plants.filter(p=>p.kingdom==='真菌界').length} 种真菌。</p><form class="search" role="search"><span aria-hidden="true">⌕</span><label class="sr-only" for="taxonomy-search">搜索分类数据库</label><input id="taxonomy-search" type="search" placeholder="搜索中文名、科学名称或任意分类等级…" autocomplete="off"></form><div class="database-actions"><span id="taxonomy-count" role="status" aria-live="polite"></span><button id="expand-taxonomy">全部展开</button><button id="collapse-taxonomy">全部收起</button><a href="taxonomy.json" download>下载 JSON</a><a href="plant-taxonomy.sqlite" download>下载 SQLite</a><a href="plant-taxonomy.csv" download>下载 CSV</a></div><div id="taxonomy-results"></div></section><section class="classification-source"><p>采用英国皇家植物园邱园 <a href="https://powo.science.kew.org/about-wcvp" target="_blank" rel="noopener noreferrer">POWO / WCVP</a> 的植物分类记录；真菌采用 <a href="https://www.speciesfungorum.org/" target="_blank" rel="noopener noreferrer">Species Fungorum</a>；海葡萄等藻类记录参考 <a href="https://www.marinespecies.org/" target="_blank" rel="noopener noreferrer">WoRMS</a> / <a href="https://www.algaebase.org/" target="_blank" rel="noopener noreferrer">AlgaeBase</a>。</p><p>界、门、纲、亚纲、目、科、属、种，按所链接记录保留科学名称和等级。中文名称是辅助对照；另补充类群作为辅助。</p></section>`;
+  main.innerHTML = `<section class="classification-intro classification-compact"><p class="eyebrow">TAXONOMY</p><h1>分类查找</h1></section>
+  <section class="classification-database database-compact" aria-label="物种分类数据库"><p>目前收录 ${plants.length} 个物种档案：${plants.filter(p=>p.kingdom!=='真菌界').length} 种植物、${plants.filter(p=>p.kingdom==='真菌界').length} 种真菌。</p><form class="search" role="search">${FieldGuide.icon("search")}<label class="sr-only" for="taxonomy-search">搜索分类数据库</label><input id="taxonomy-search" type="search" placeholder="搜索中文名、科学名称或任意分类等级…" autocomplete="off"></form><div class="database-actions"><span id="taxonomy-count" role="status" aria-live="polite"></span><button id="expand-taxonomy">全部展开</button><button id="collapse-taxonomy">全部收起</button><a href="taxonomy.json" download>下载 JSON</a><a href="plant-taxonomy.sqlite" download>下载 SQLite</a><a href="plant-taxonomy.csv" download>下载 CSV</a></div><div id="taxonomy-results"></div></section><section class="classification-source"><p>采用英国皇家植物园邱园 <a href="https://powo.science.kew.org/about-wcvp" target="_blank" rel="noopener noreferrer">POWO / WCVP</a> 的植物分类记录；真菌采用 <a href="https://www.speciesfungorum.org/" target="_blank" rel="noopener noreferrer">Species Fungorum</a>；海葡萄等藻类记录参考 <a href="https://www.marinespecies.org/" target="_blank" rel="noopener noreferrer">WoRMS</a> / <a href="https://www.algaebase.org/" target="_blank" rel="noopener noreferrer">AlgaeBase</a>。</p><p>界、门、纲、亚纲、目、科、属、种，按所链接记录保留科学名称和等级。中文名称是辅助对照；另补充类群作为辅助。</p></section>`;
   const input=main.querySelector('#taxonomy-search');
   function renderDatabase(){const terms=input.value.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);const items=plants.filter(p=>terms.every(t=>[p.name,p.scientificName,p.group,p.id,...p.aliases,...(p.originalVideoTitles||[]),p.videoOtherVarieties,...visitKeywords(p),...taxonomyRows(p).flat()].join(' ').toLocaleLowerCase().includes(t)));main.querySelector('#taxonomy-count').textContent=`${items.length} / ${plants.length} 个物种档案`;main.querySelector('#taxonomy-results').innerHTML=items.length?taxonomyTree(items,1,input.value):'<p class="empty">没有找到匹配的物种，试试名称或科属。</p>';}
-  main.querySelector('form').addEventListener('submit',e=>e.preventDefault());input.addEventListener('input',renderDatabase);
+  main.querySelector('form.search').addEventListener('submit',e=>e.preventDefault());input.addEventListener('input',renderDatabase);
   main.querySelector('#expand-taxonomy').addEventListener('click',()=>main.querySelectorAll('.taxonomy-node').forEach(n=>n.open=true));main.querySelector('#collapse-taxonomy').addEventListener('click',()=>main.querySelectorAll('.taxonomy-node').forEach(n=>n.open=false));renderDatabase();
 }
 function statisticsPage(en=false) {
@@ -491,7 +476,7 @@ function statisticsPage(en=false) {
 }
 function atlasPage(en=false) {
   document.title = en?'Interactive atlas · 一株植物的株':'图谱 · 一株植物的株';
-  main.innerHTML = `<iframe id="atlas-frame" class="atlas-frame" src="atlas/index.html?lang=${en?'en':'zh'}" title="${en?'Interactive species atlas':'物种分类图谱与碰撞漫游'}" allow="fullscreen" allowfullscreen></iframe>`;
+  main.innerHTML = `<iframe id="atlas-frame" class="atlas-frame" src="atlas/index.html?lang=${en?'en':'zh'}&amp;v=7.0" title="${en?'Interactive species atlas':'物种分类图谱与碰撞漫游'}" allow="fullscreen" allowfullscreen></iframe>`;
 }
 window.addEventListener('message', event => {
   const frame = document.getElementById('atlas-frame');
@@ -515,18 +500,20 @@ function route(options) {
   const en=FieldLanguages.updateShell();
   if (location.hash === '#main') { main.focus({preventScroll:true}); return; }
   const parts = location.hash.slice(1).split('/');
-  if(en&&!['statistics','atlas'].includes(parts[0])&&!FieldLanguages.ready(main,route))return;
+  if(en&&!['statistics','atlas','lab'].includes(parts[0])&&!FieldLanguages.ready(main,route))return;
   if (parts[0] !== 'plant') {
     trackObservationSwitch(null);
     window.AtlasAnalytics?.leaveSpecies();
   }
-  document.querySelector('.nav-index').classList.toggle('current',!['classification','atlas','statistics'].includes(parts[0]));
+  document.querySelector('.nav-index').classList.toggle('current',!['classification','atlas','statistics','lab'].includes(parts[0]));
+  document.querySelector('.lab-menu').classList.toggle('current',parts[0] === 'lab');
   document.querySelector('.nav-classification').classList.toggle('current',parts[0] === 'classification');
   document.querySelector('.nav-atlas').classList.toggle('current',parts[0] === 'atlas');
   document.body.classList.toggle('atlas-page',parts[0] === 'atlas');
-  if (['statistics','atlas','classification'].includes(parts[0])) {
+  if (['statistics','atlas','classification','lab'].includes(parts[0])) {
     currentId=null;
     if(parts[0]==='statistics')statisticsPage(en);
+    else if(parts[0]==='lab')FieldGuide.labPage(main,plants,en);
     else if(parts[0]==='atlas')atlasPage(en);
     else if(en&&window.EnglishClassification)window.EnglishClassification.render(main,plants);
     else classificationPage();
@@ -566,13 +553,25 @@ function route(options) {
   } else {
     currentId=null;
     if(en)FieldLanguages.index(main,plants); else indexPage();
-    window.scrollTo(0,0);
+    // A history traversal should bring the reader back to the card they just opened.
+    window.scrollTo(0, history.state?.catalogOffset || 0);
   }
 }
-document.addEventListener('keydown', e => { if (e.key === '/' && !['INPUT','TEXTAREA'].includes(document.activeElement.tagName) && document.querySelector('#search')) { e.preventDefault(); document.querySelector('#search').focus(); } });
+document.addEventListener('keydown', event => {
+  if (event.key !== '/' || event.ctrlKey || event.metaKey || event.altKey) return;
+  if (document.activeElement.matches('input,textarea,select,[contenteditable]') || document.querySelector('dialog[open]')) return;
+  const search = main.querySelector('#search, #taxonomy-search');
+  if (search) {
+    event.preventDefault();
+    search.focus();
+  }
+});
 window.addEventListener('hashchange', route);
 main.addEventListener('click', event => {
   if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  if (event.target.closest('.catalog #results a')) {
+    history.replaceState({...history.state, catalogOffset:window.scrollY}, '');
+  }
   const switchLink = event.target.closest('.observation-switch a');
   if (switchLink) {
     event.preventDefault();
@@ -588,6 +587,7 @@ main.addEventListener('click', event => {
     route();
   }
 });
+FieldGuide.labPhotos(plants);
 route();
 if (['127.0.0.1', 'localhost', '[::1]'].includes(location.hostname)) {
   const editorLink = document.createElement('a');

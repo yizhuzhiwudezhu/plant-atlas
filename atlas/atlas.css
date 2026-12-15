@@ -1,0 +1,321 @@
+/* Field atlas. The diagram keeps its own categorical colours and label metrics. */
+:root {
+  --ink: #163e32;
+  --green: #163e32;
+  --muted: #566e62;
+  --line: #d9dfd4;
+  --paper: #fafaf6;
+  --wash: #edf2e9;
+  --gold: #aa793a;
+  --serif: Georgia, "Noto Serif SC", "Songti SC", "STSong", "Noto Serif CJK SC", SimSun, serif;
+  background: var(--paper);
+  font-family: "Inter", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+body { overflow-y: auto; }
+main { padding-bottom: 1px; }
+button, select { border-radius: 5px; }
+button { transition: background-color .16s, color .16s, border-color .16s; }
+button:hover:not(:disabled) { background: var(--wash); }
+button:focus-visible, a:focus-visible, summary:focus-visible, select:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: -2px;
+}
+.atlas-heading {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin: 12px 0 26px;
+}
+.atlas-heading h1 {
+  font: 500 clamp(30px, 3.1vw, 44px)/1.35 var(--serif);
+  letter-spacing: .04em;
+  margin: 0;
+  flex: none;
+}
+.atlas-heading p {
+  font-size: 14px;
+  line-height: 1.75;
+  color: var(--muted);
+  margin: 0;
+  padding-left: 22px;
+  border-left: 1px solid #c8bba3;
+}
+.workspace {
+  grid-template-columns: clamp(236px, 21vw, 310px) minmax(0, 1fr);
+  border-radius: 10px;
+  margin: 0;
+  background: #fffefa;
+  display: grid;
+}
+.library-panel {
+  padding: 24px 18px 18px;
+  background: #f2f4ec;
+  min-width: 0;
+}
+.field-label {
+  font: 500 19px/1.35 var(--serif);
+  margin-bottom: 13px;
+}
+.search-box {
+  background: #fffefa;
+  border: 1px solid #ccd6c9;
+  border-radius: 6px;
+  margin: 0;
+  padding: 10px 11px;
+}
+.search-box svg { flex: none; color: var(--muted); width: 18px; }
+.search-box input { font-size: 13px; padding: 0; }
+.search-box input:focus { outline: 0; }
+.search-box:focus-within { border-color: var(--green); box-shadow: 0 0 0 2px #16463614; }
+.result-count {
+  margin: 17px 1px 10px;
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.species-list {
+  margin: 0 -8px;
+  max-height: 664px;
+  padding: 0 4px 0 0;
+  gap: 1px;
+  scrollbar-width: thin;
+  scrollbar-color: #b5c7b7 transparent;
+}
+.species-list button {
+  grid-template-columns: 44px minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  column-gap: 12px;
+  row-gap: 2px;
+  padding: 9px 8px;
+  align-items: center;
+  flex-shrink: 0;
+  border: 0;
+  line-height: 1.45;
+  min-height: 62px;
+  border-radius: 6px;
+}
+.species-list img {
+  grid-area: 1 / 1 / 3 / 2;
+  object-fit: cover;
+  border-radius: 5px;
+  background: var(--line);
+}
+.species-list button span { grid-column: 2; font-size: 14px; align-self: end; }
+.species-list button small {
+  grid-column: 2;
+  font: italic 13px/1.25 Georgia, serif;
+  align-self: start;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+html[lang=en] .species-list button span { font: italic 15px/1.3 Georgia, serif; }
+html[lang=en] .species-list button small { font: 12px/1.4 "Microsoft YaHei", sans-serif; }
+.species-list button:hover:not(:disabled) { background: #e5ebdf; }
+.species-list button.selected,
+.species-list button.selected:hover { color: #fffefa; background: var(--green); }
+.species-list button.selected small { color: #d3dfd0; }
+.source-note { margin-top: 16px; padding-top: 14px; }
+.source-note summary { font-size: 13px; }
+.source-note p { font-size: 12px; }
+.chart-header {
+  container-type: inline-size;
+  display: flex;
+  align-items: stretch;
+  padding: 0;
+  gap: 0;
+  background: #fffefa;
+  border-bottom: 1px solid var(--line);
+}
+.view-tabs {
+  flex: 1;
+  flex-wrap: nowrap;
+  gap: 0;
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #bacab9 transparent;
+  border: 0;
+  padding: 0;
+}
+.view-tabs button, .chart-header #settings-toggle {
+  display: flex;
+  gap: 7px;
+  flex: 1 0 auto;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  padding: 13px 10px 12px;
+  font-size: 12px;
+  line-height: 1.3;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #4c6859;
+}
+.view-tabs button { min-width: 64px; }
+@container (min-width: 510px) and (max-width: 823px) {
+  .view-tabs:lang(zh-CN) {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .view-tabs:lang(zh-CN) button { padding: 9px 3px; }
+}
+@container (min-width: 510px) and (max-width: 1050px) {
+  .view-tabs:lang(en) {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .view-tabs:lang(en) button { padding: 9px 3px; white-space: normal; }
+}
+.view-tabs button[aria-pressed=true],
+.view-tabs button[aria-pressed=true]:hover {
+  color: var(--green);
+  background: #e9f0e5;
+  box-shadow: inset 0 -3px var(--green);
+  font-weight: 600;
+}
+.chart-header #settings-toggle {
+  flex: none;
+  border-left: 1px solid var(--line);
+  padding-inline: 18px;
+}
+.chart-header #settings-toggle:hover,
+.chart-header #settings-toggle[aria-expanded=true] { color: var(--green); background: var(--wash); }
+.settings {
+  background: #f6f7f1;
+  padding: 18px;
+  gap: 14px 12px;
+  border-top: 0;
+}
+.settings label { flex: 1 1 auto; color: var(--muted); font-size: 12px; }
+.settings label select { max-width: none; color: var(--ink); font-size: 12px; min-height: 34px; }
+.settings label select:disabled { opacity: .55; }
+.palette-inline { margin: 0; gap: 10px; flex-wrap: wrap; }
+.palette-inline .palette-label { font-size: 12px; color: var(--muted); }
+.palette-inline .palette-buttons { justify-content: flex-start; }
+.palette-swatch { width: 30px; height: 11px; }
+.palette-choice { min-height: 32px; }
+.chart-tools {
+  padding: 11px 16px;
+  gap: 7px;
+  background: #fffefa;
+}
+.breadcrumb { font-size: 12px; }
+.breadcrumb button, .zoom-tools button { background: transparent; font-size: 12px; }
+.zoom-tools { gap: 3px; }
+.zoom-tools button {
+  border: none;
+  padding: 6px 8px;
+  min-height: 32px;
+}
+.zoom-tools #zoom-out, .zoom-tools #zoom-in {
+  display: grid;
+  place-content: center;
+  border: 1px solid var(--line);
+  width: 32px;
+  height: 32px;
+  font: 18px/1 Arial, sans-serif;
+}
+#zoom-value { min-width: 42px; font-size: 12px; font-variant-numeric: tabular-nums; }
+.archive-button { font-size: 13px; padding: 8px 11px; background: var(--green); }
+.stage {
+  background: radial-gradient(circle, #24473412 .8px, transparent .95px) 0 0 / 20px 20px, #fffefa;
+  border-block: 1px solid var(--line);
+}
+#chart { height: clamp(540px, 53vw, 730px); }
+.graph-node .node-label, .pack-heading { stroke: #fffefa; }
+.tooltip { background: #153b30f5; font-size: 13px; border-radius: 5px; overflow-wrap: anywhere; }
+.rank-heading { fill: #56705e; }
+.chart-footer { padding: 16px 22px; font-size: 12px; }
+.legend-item { margin-right: 16px; }
+.legend-dot { width: 8px; height: 8px; margin-right: 6px; }
+#context-note { color: var(--muted); }
+.selection { padding: 22px; background: #fafaf5; }
+.selection #selection-copy { min-width: 0; overflow-wrap: anywhere; }
+.selection h3 { font: 500 24px/1.4 var(--serif); }
+.selection .eyebrow { font-size: 12px; line-height: 1.55; color: #825d29; }
+.selection p, .selection-actions button { font-size: 13px; }
+.selection .scientific { font-size: 17px; }
+.taxonomy-path span { background: #edf1e8; font-size: 12px; line-height: 1.6; }
+.selection-actions button:enabled { background: var(--green); border-color: var(--green); color: #fff; }
+.selection-actions button:enabled:hover { background: #34624e; }
+.footer-note { margin: 16px 0 24px; font-size: 12px; }
+#loading { background: var(--paper); }
+@media (max-width: 1000px) {
+  .library-panel { padding-inline: 14px; }
+  .chart-tools { padding-inline: 12px; }
+  .zoom-tools button { padding-inline: 6px; }
+  .selection, .chart-footer { padding: 15px; }
+}
+@media (max-width: 760px) {
+  .atlas-heading { margin: 8px 0 16px; flex-direction: column; align-items: flex-start; gap: 7px; }
+  .atlas-heading p { border-left: none; padding-left: 0; font-size: 13px; }
+  .workspace { display: flex; flex-direction: column; border-radius: 7px; }
+  .library-panel { display: contents; }
+  .library-panel > .field-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .library-panel > .search-box { order: 1; margin: 12px 12px 8px; }
+  .search-box input { font-size: 16px; }
+  .library-panel > .result-count { order: 2; margin: 0 14px 10px; font-size: 12px; }
+  .visual-panel { order: 3; width: 100%; }
+  .library-panel > .species-list {
+    order: 4;
+    margin: 12px;
+    max-height: 236px;
+    padding: 0;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .library-panel:has(#search:not(:placeholder-shown)) .species-list { order: 2; margin-top: 0; max-height: 150px; }
+  .library-panel > .source-note { order: 5; margin: 0 12px 14px; }
+  .species-list button { grid-template-columns: 36px minmax(0, 1fr); gap: 3px 8px; padding: 6px 4px; }
+  .species-list img { width: 36px; height: 40px; }
+  .species-list button span { font-size: 13px; }
+  .species-list button small { font-size: 12px; }
+  .chart-header { border-top: 1px solid var(--line); }
+  .chart-header #settings-toggle, .view-tabs button { padding: 10px; min-width: 62px; gap: 5px; }
+  .chart-header #settings-toggle { background: #f1f4ed; position: relative; }
+  .settings { padding: 14px 12px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .settings label select, html[lang=en] .settings label select { min-width: 0; width: 100%; max-width: none; }
+  .palette-inline { grid-column: 1 / -1; }
+  .chart-tools { padding: 8px 10px; }
+  .zoom-tools { width: 100%; }
+  .zoom-tools button { min-height: 33px; }
+  .chart-tools .breadcrumb { max-height: none; }
+  .stage { height: auto; min-height: 0; }
+  #chart { height: clamp(380px, 105vw, 500px); }
+  .selection { flex-wrap: wrap; }
+  .selection-actions { flex-direction: row; flex-wrap: wrap; max-width: 100%; }
+  .selection h3 { font-size: 21px; }
+  .game-tools { padding: 12px; }
+  .chart-footer { gap: 8px; font-size: 11px; }
+  .legend-item { margin-right: 10px; }
+  .footer-note { margin: 12px 3px 18px; }
+}
+@media (max-width: 511px) {
+  .chart-header #settings-toggle::before {
+    content: "";
+    position: absolute;
+    inset: 0 100% 0 auto;
+    width: 12px;
+    background: linear-gradient(90deg, transparent, #fffefa);
+    pointer-events: none;
+  }
+}
+@media (max-width: 380px) {
+  .library-panel > .species-list { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  button { transition: none; }
+}
