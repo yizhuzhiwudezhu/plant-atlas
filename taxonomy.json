@@ -1,6 +1,6 @@
 {
   "version": "7.0",
-  "total": 178,
+  "total": 187,
   "countUnit": "视频主对象档案",
   "taxa": [
     {
@@ -21603,6 +21603,987 @@
       "videoPublicationStatus": "published",
       "videoPublishedTimezone": "Asia/Shanghai",
       "video": "https://www.bilibili.com/video/BV1HJCxzqEkX/"
+    },
+    {
+      "id": "bombax-ceiba",
+      "archiveId": "bombax-ceiba",
+      "name": "木棉",
+      "scientificName": "Bombax ceiba L.",
+      "acceptedScientificName": "Bombax ceiba L.",
+      "rank": "species",
+      "group": "被子植物",
+      "recordKind": "material-prepared",
+      "aliases": [
+        "红棉",
+        "英雄树",
+        "攀枝花"
+      ],
+      "ranks": [
+        {
+          "rank": "kingdom",
+          "label": "界",
+          "chinese": "植物界",
+          "scientific": "Plantae",
+          "status": "provided",
+          "displayText": "植物界 / Plantae"
+        },
+        {
+          "rank": "phylum",
+          "label": "门",
+          "chinese": "链型植物门",
+          "scientific": "Streptophyta",
+          "status": "provided",
+          "displayText": "链型植物门 / Streptophyta"
+        },
+        {
+          "rank": "class",
+          "label": "纲",
+          "chinese": "木贼纲",
+          "scientific": "Equisetopsida",
+          "status": "provided",
+          "displayText": "木贼纲 / Equisetopsida"
+        },
+        {
+          "rank": "subclass",
+          "label": "亚纲",
+          "chinese": "木兰亚纲",
+          "scientific": "Magnoliidae",
+          "status": "provided",
+          "displayText": "木兰亚纲 / Magnoliidae"
+        },
+        {
+          "rank": "order",
+          "label": "目",
+          "chinese": "锦葵目",
+          "scientific": "Malvales",
+          "status": "provided",
+          "displayText": "锦葵目 / Malvales"
+        },
+        {
+          "rank": "family",
+          "label": "科",
+          "chinese": "锦葵科",
+          "scientific": "Malvaceae",
+          "status": "provided",
+          "displayText": "锦葵科 / Malvaceae"
+        },
+        {
+          "rank": "genus",
+          "label": "属",
+          "chinese": "木棉属",
+          "scientific": "Bombax",
+          "status": "provided",
+          "displayText": "木棉属 / Bombax"
+        },
+        {
+          "rank": "species",
+          "label": "种",
+          "chinese": "木棉",
+          "scientific": "Bombax ceiba",
+          "status": "provided",
+          "displayText": "木棉 / Bombax ceiba"
+        }
+      ],
+      "source": {
+        "provider": "POWO / WCVP",
+        "url": "https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:559120-1",
+        "record": "urn:lsid:ipni.org:names:559120-1",
+        "checked": "2026-12-18"
+      },
+      "taxonomyNote": "有些植物资料把木棉列在木棉科。这里沿用邱园的分类，将木棉属归入锦葵科。",
+      "videoPublishedDate": "2024-03-15",
+      "videoPublishedTime": "17:30:00",
+      "originalVideoTitles": [
+        "木棉开花了，长在树上的棉花？可以煲汤煲茶？"
+      ],
+      "videoOtherVarieties": "",
+      "relatedPlants": [],
+      "videoPrimaryName": "木棉",
+      "acceptedTaxonRank": "species",
+      "additionalRanks": [],
+      "videoPublicationStatus": "published",
+      "videoPublishedTimezone": "Asia/Shanghai",
+      "video": "https://www.bilibili.com/video/BV1bt421V7xW/"
+    },
+    {
+      "id": "musa-coccinea",
+      "archiveId": "musa-coccinea",
+      "name": "红蕉",
+      "scientificName": "Musa coccinea Andrews",
+      "acceptedScientificName": "Musa coccinea Andrews",
+      "rank": "species",
+      "group": "被子植物",
+      "recordKind": "material-prepared",
+      "aliases": [
+        "指天蕉",
+        "红花芭蕉",
+        "红花蕉"
+      ],
+      "ranks": [
+        {
+          "rank": "kingdom",
+          "label": "界",
+          "chinese": "植物界",
+          "scientific": "Plantae",
+          "status": "provided",
+          "displayText": "植物界 / Plantae"
+        },
+        {
+          "rank": "phylum",
+          "label": "门",
+          "chinese": "链型植物门",
+          "scientific": "Streptophyta",
+          "status": "provided",
+          "displayText": "链型植物门 / Streptophyta"
+        },
+        {
+          "rank": "class",
+          "label": "纲",
+          "chinese": "木贼纲",
+          "scientific": "Equisetopsida",
+          "status": "provided",
+          "displayText": "木贼纲 / Equisetopsida"
+        },
+        {
+          "rank": "subclass",
+          "label": "亚纲",
+          "chinese": "木兰亚纲",
+          "scientific": "Magnoliidae",
+          "status": "provided",
+          "displayText": "木兰亚纲 / Magnoliidae"
+        },
+        {
+          "rank": "order",
+          "label": "目",
+          "chinese": "姜目",
+          "scientific": "Zingiberales",
+          "status": "provided",
+          "displayText": "姜目 / Zingiberales"
+        },
+        {
+          "rank": "family",
+          "label": "科",
+          "chinese": "芭蕉科",
+          "scientific": "Musaceae",
+          "status": "provided",
+          "displayText": "芭蕉科 / Musaceae"
+        },
+        {
+          "rank": "genus",
+          "label": "属",
+          "chinese": "芭蕉属",
+          "scientific": "Musa",
+          "status": "provided",
+          "displayText": "芭蕉属 / Musa"
+        },
+        {
+          "rank": "species",
+          "label": "种",
+          "chinese": "红蕉",
+          "scientific": "Musa coccinea",
+          "status": "provided",
+          "displayText": "红蕉 / Musa coccinea"
+        }
+      ],
+      "source": {
+        "provider": "POWO / WCVP",
+        "url": "https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:797554-1",
+        "record": "urn:lsid:ipni.org:names:797554-1",
+        "checked": "2026-12-18"
+      },
+      "taxonomyNote": "这里的红蕉指芭蕉属的 Musa coccinea。花序直立，鲜红的苞片之间可以看到黄色的花。",
+      "videoPublishedDate": "2024-03-25",
+      "videoPublishedTime": "11:54:07",
+      "originalVideoTitles": [
+        "红蕉，既不是红香蕉，也不是朝天蕉，更不是美人蕉，甚至不能吃，花果实有毒"
+      ],
+      "videoOtherVarieties": "朝天蕉 Musa velutina H.Wendl. & Drude；美人蕉 Canna indica L.；红香蕉",
+      "relatedPlants": [
+        {
+          "name": "朝天蕉",
+          "scientific": "Musa velutina H.Wendl. & Drude",
+          "rank": "species",
+          "note": "朝天蕉和红蕉同属芭蕉属。朝天蕉那一篇里，粉红色的小果子也朝天长。",
+          "evidenceType": "manuscript-mention",
+          "archiveId": "20240701-01",
+          "source": {
+            "url": "https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:797625-1",
+            "provider": "POWO / WCVP",
+            "checked": "2026-11-04"
+          }
+        },
+        {
+          "name": "美人蕉",
+          "scientific": "Canna indica L.",
+          "rank": "species",
+          "note": "美人蕉也有个别名叫“红蕉”，难怪容易弄混。美人蕉属于美人蕉科，这次拍的红蕉属于芭蕉科。",
+          "evidenceType": "manuscript-mention",
+          "archiveId": "20240708-01",
+          "source": {
+            "url": "https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:319130-2",
+            "provider": "POWO / WCVP",
+            "checked": "2026-11-04"
+          }
+        },
+        {
+          "name": "红香蕉",
+          "scientific": "",
+          "rank": "unresolved",
+          "note": "片中提到“红香蕉”，是因为它和“红蕉”只差一个字。单凭这个叫法，还说不准是哪一个品种。",
+          "evidenceType": "manuscript-mention"
+        }
+      ],
+      "videoPrimaryName": "红蕉",
+      "acceptedTaxonRank": "species",
+      "additionalRanks": [],
+      "videoPublicationStatus": "published",
+      "videoPublishedTimezone": "Asia/Shanghai",
+      "video": "https://www.bilibili.com/video/BV1xz421Z73r/"
+    },
+    {
+      "id": "white-beggarticks",
+      "archiveId": "white-beggarticks",
+      "name": "大白花鬼针草",
+      "scientificName": "Bidens alba (L.) DC.",
+      "acceptedScientificName": "Bidens alba (L.) DC.",
+      "rank": "species",
+      "group": "被子植物",
+      "recordKind": "material-prepared",
+      "aliases": [
+        "白花鬼针草",
+        "大花咸丰草",
+        "Bidens pilosa var. radiata"
+      ],
+      "ranks": [
+        {
+          "rank": "kingdom",
+          "label": "界",
+          "chinese": "植物界",
+          "scientific": "Plantae",
+          "status": "provided",
+          "displayText": "植物界 / Plantae"
+        },
+        {
+          "rank": "phylum",
+          "label": "门",
+          "chinese": "链型植物门",
+          "scientific": "Streptophyta",
+          "status": "provided",
+          "displayText": "链型植物门 / Streptophyta"
+        },
+        {
+          "rank": "class",
+          "label": "纲",
+          "chinese": "木贼纲",
+          "scientific": "Equisetopsida",
+          "status": "provided",
+          "displayText": "木贼纲 / Equisetopsida"
+        },
+        {
+          "rank": "subclass",
+          "label": "亚纲",
+          "chinese": "木兰亚纲",
+          "scientific": "Magnoliidae",
+          "status": "provided",
+          "displayText": "木兰亚纲 / Magnoliidae"
+        },
+        {
+          "rank": "order",
+          "label": "目",
+          "chinese": "菊目",
+          "scientific": "Asterales",
+          "status": "provided",
+          "displayText": "菊目 / Asterales"
+        },
+        {
+          "rank": "family",
+          "label": "科",
+          "chinese": "菊科",
+          "scientific": "Asteraceae",
+          "status": "provided",
+          "displayText": "菊科 / Asteraceae"
+        },
+        {
+          "rank": "genus",
+          "label": "属",
+          "chinese": "鬼针草属",
+          "scientific": "Bidens",
+          "status": "provided",
+          "displayText": "鬼针草属 / Bidens"
+        },
+        {
+          "rank": "species",
+          "label": "种",
+          "chinese": "白花鬼针草",
+          "scientific": "Bidens alba",
+          "status": "provided",
+          "displayText": "白花鬼针草 / Bidens alba"
+        }
+      ],
+      "source": {
+        "provider": "POWO / WCVP",
+        "url": "https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:184711-1",
+        "record": "urn:lsid:ipni.org:names:184711-1",
+        "checked": "2026-12-18"
+      },
+      "taxonomyNote": "视频与手绘题作“白花鬼针草”，手绘原注 Bidens pilosa。旧资料中的白花鬼针草变种 Bidens pilosa var. radiata，邱园现归入 Bidens alba。结合照片里较长的白色舌状花和瘦果顶端多见的两枚芒，本篇暂按 Bidens alba 记录。",
+      "videoPublishedDate": "2024-04-04",
+      "videoPublishedTime": "13:34:24",
+      "originalVideoTitles": [
+        "白花鬼针草，好看又好吃，为何成了入侵植物？"
+      ],
+      "videoOtherVarieties": "",
+      "relatedPlants": [],
+      "videoPrimaryName": "大白花鬼针草",
+      "acceptedTaxonRank": "species",
+      "additionalRanks": [],
+      "videoPublicationStatus": "published",
+      "videoPublishedTimezone": "Asia/Shanghai",
+      "video": "https://www.bilibili.com/video/BV1PM4m197am/"
+    },
+    {
+      "id": "garden-delphinium",
+      "archiveId": "garden-delphinium",
+      "name": "大花飞燕草",
+      "scientificName": "Delphinium Tourn. ex L.",
+      "acceptedScientificName": "Delphinium Tourn. ex L.",
+      "rank": "genus",
+      "group": "被子植物",
+      "recordKind": "material-prepared",
+      "aliases": [
+        "大飞燕草",
+        "园艺翠雀",
+        "高翠雀",
+        "飞燕草"
+      ],
+      "ranks": [
+        {
+          "rank": "kingdom",
+          "label": "界",
+          "chinese": "植物界",
+          "scientific": "Plantae",
+          "status": "provided",
+          "displayText": "植物界 / Plantae"
+        },
+        {
+          "rank": "phylum",
+          "label": "门",
+          "chinese": "链型植物门",
+          "scientific": "Streptophyta",
+          "status": "provided",
+          "displayText": "链型植物门 / Streptophyta"
+        },
+        {
+          "rank": "class",
+          "label": "纲",
+          "chinese": "木贼纲",
+          "scientific": "Equisetopsida",
+          "status": "provided",
+          "displayText": "木贼纲 / Equisetopsida"
+        },
+        {
+          "rank": "subclass",
+          "label": "亚纲",
+          "chinese": "木兰亚纲",
+          "scientific": "Magnoliidae",
+          "status": "provided",
+          "displayText": "木兰亚纲 / Magnoliidae"
+        },
+        {
+          "rank": "order",
+          "label": "目",
+          "chinese": "毛茛目",
+          "scientific": "Ranunculales",
+          "status": "provided",
+          "displayText": "毛茛目 / Ranunculales"
+        },
+        {
+          "rank": "family",
+          "label": "科",
+          "chinese": "毛茛科",
+          "scientific": "Ranunculaceae",
+          "status": "provided",
+          "displayText": "毛茛科 / Ranunculaceae"
+        },
+        {
+          "rank": "genus",
+          "label": "属",
+          "chinese": "翠雀属",
+          "scientific": "Delphinium",
+          "status": "provided",
+          "displayText": "翠雀属 / Delphinium"
+        },
+        {
+          "rank": "species",
+          "label": "种",
+          "chinese": "",
+          "scientific": "",
+          "status": "not-applicable-genus",
+          "displayText": "不适用（观察至属）"
+        }
+      ],
+      "source": {
+        "provider": "POWO / WCVP",
+        "url": "https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:328251-2",
+        "record": "urn:lsid:ipni.org:names:328251-2",
+        "checked": "2026-12-18"
+      },
+      "taxonomyNote": "这里的“大花飞燕草”指花境里的多种园艺翠雀。手绘标注的高翠雀（Delphinium elatum）是常用的育种亲本之一，照片中的植株统一记录到翠雀属。",
+      "videoPublishedDate": "2024-04-12",
+      "videoPublishedTime": "12:26:10",
+      "originalVideoTitles": [
+        "大花飞燕草，竟然是花境女王？像一群飞翔的燕子？高翠雀"
+      ],
+      "videoOtherVarieties": "鲁冰花 Lupinus sp.；毛地黄 Digitalis sp.",
+      "relatedPlants": [
+        {
+          "name": "鲁冰花",
+          "scientific": "Lupinus sp.",
+          "rank": "genus",
+          "note": "鲁冰花也叫羽扇豆。花挨着花，排成一座尖尖的小塔，远看轮廓很像。",
+          "evidenceType": "manuscript-mention",
+          "source": {
+            "provider": "农业知识入口网",
+            "url": "https://kmweb.moa.gov.tw/theme_data.php?id=246&theme=plant_illustration",
+            "checked": "2026-12-18"
+          }
+        },
+        {
+          "name": "毛地黄",
+          "scientific": "Digitalis sp.",
+          "rank": "genus",
+          "note": "毛地黄也长着高高的花序。走近看，毛地黄的花像一串小铃铛，和我的小燕子很好分。",
+          "evidenceType": "manuscript-mention",
+          "archiveId": "digitalis-purpurea"
+        }
+      ],
+      "videoPrimaryName": "大花飞燕草",
+      "acceptedTaxonRank": "genus",
+      "additionalRanks": [],
+      "videoPublicationStatus": "published",
+      "videoPublishedTimezone": "Asia/Shanghai",
+      "video": "https://www.bilibili.com/video/BV1Kx421m7Zb/"
+    },
+    {
+      "id": "cassia-bakeriana",
+      "archiveId": "cassia-bakeriana",
+      "name": "绒果决明",
+      "scientificName": "Cassia bakeriana Craib",
+      "acceptedScientificName": "Cassia bakeriana Craib",
+      "rank": "species",
+      "group": "被子植物",
+      "recordKind": "material-prepared",
+      "aliases": [
+        "花旗木",
+        "泰国樱花"
+      ],
+      "ranks": [
+        {
+          "rank": "kingdom",
+          "label": "界",
+          "chinese": "植物界",
+          "scientific": "Plantae",
+          "status": "provided",
+          "displayText": "植物界 / Plantae"
+        },
+        {
+          "rank": "phylum",
+          "label": "门",
+          "chinese": "链型植物门",
+          "scientific": "Streptophyta",
+          "status": "provided",
+          "displayText": "链型植物门 / Streptophyta"
+        },
+        {
+          "rank": "class",
+          "label": "纲",
+          "chinese": "木贼纲",
+          "scientific": "Equisetopsida",
+          "status": "provided",
+          "displayText": "木贼纲 / Equisetopsida"
+        },
+        {
+          "rank": "subclass",
+          "label": "亚纲",
+          "chinese": "木兰亚纲",
+          "scientific": "Magnoliidae",
+          "status": "provided",
+          "displayText": "木兰亚纲 / Magnoliidae"
+        },
+        {
+          "rank": "order",
+          "label": "目",
+          "chinese": "豆目",
+          "scientific": "Fabales",
+          "status": "provided",
+          "displayText": "豆目 / Fabales"
+        },
+        {
+          "rank": "family",
+          "label": "科",
+          "chinese": "豆科",
+          "scientific": "Fabaceae",
+          "status": "provided",
+          "displayText": "豆科 / Fabaceae"
+        },
+        {
+          "rank": "genus",
+          "label": "属",
+          "chinese": "腊肠树属",
+          "scientific": "Cassia",
+          "status": "provided",
+          "displayText": "腊肠树属 / Cassia"
+        },
+        {
+          "rank": "species",
+          "label": "种",
+          "chinese": "绒果决明",
+          "scientific": "Cassia bakeriana",
+          "status": "provided",
+          "displayText": "绒果决明 / Cassia bakeriana"
+        }
+      ],
+      "source": {
+        "provider": "POWO / WCVP",
+        "url": "https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:484178-1",
+        "record": "urn:lsid:ipni.org:names:484178-1",
+        "checked": "2026-12-18"
+      },
+      "taxonomyNote": "广东的绿化树种名录里，花旗木、泰国樱花都是绒果决明的别名。它属于豆科腊肠树属。",
+      "videoPublishedDate": "2024-04-17",
+      "videoPublishedTime": "17:00:00",
+      "originalVideoTitles": [
+        "绒果决明，长得像樱花却不是樱花，也被称为泰国樱花、花旗木"
+      ],
+      "videoOtherVarieties": "",
+      "relatedPlants": [],
+      "videoPrimaryName": "绒果决明",
+      "acceptedTaxonRank": "species",
+      "additionalRanks": [],
+      "videoPublicationStatus": "published",
+      "videoPublishedTimezone": "Asia/Shanghai",
+      "video": "https://www.bilibili.com/video/BV1RD421n7Rr/"
+    },
+    {
+      "id": "alcea-rosea",
+      "archiveId": "alcea-rosea",
+      "name": "蜀葵",
+      "scientificName": "Alcea rosea L.",
+      "acceptedScientificName": "Alcea rosea L.",
+      "rank": "species",
+      "group": "被子植物",
+      "recordKind": "material-prepared",
+      "aliases": [
+        "一丈红",
+        "棋盘花",
+        "戎葵"
+      ],
+      "ranks": [
+        {
+          "rank": "kingdom",
+          "label": "界",
+          "chinese": "植物界",
+          "scientific": "Plantae",
+          "status": "provided",
+          "displayText": "植物界 / Plantae"
+        },
+        {
+          "rank": "phylum",
+          "label": "门",
+          "chinese": "链型植物门",
+          "scientific": "Streptophyta",
+          "status": "provided",
+          "displayText": "链型植物门 / Streptophyta"
+        },
+        {
+          "rank": "class",
+          "label": "纲",
+          "chinese": "木贼纲",
+          "scientific": "Equisetopsida",
+          "status": "provided",
+          "displayText": "木贼纲 / Equisetopsida"
+        },
+        {
+          "rank": "subclass",
+          "label": "亚纲",
+          "chinese": "木兰亚纲",
+          "scientific": "Magnoliidae",
+          "status": "provided",
+          "displayText": "木兰亚纲 / Magnoliidae"
+        },
+        {
+          "rank": "order",
+          "label": "目",
+          "chinese": "锦葵目",
+          "scientific": "Malvales",
+          "status": "provided",
+          "displayText": "锦葵目 / Malvales"
+        },
+        {
+          "rank": "family",
+          "label": "科",
+          "chinese": "锦葵科",
+          "scientific": "Malvaceae",
+          "status": "provided",
+          "displayText": "锦葵科 / Malvaceae"
+        },
+        {
+          "rank": "genus",
+          "label": "属",
+          "chinese": "蜀葵属",
+          "scientific": "Alcea",
+          "status": "provided",
+          "displayText": "蜀葵属 / Alcea"
+        },
+        {
+          "rank": "species",
+          "label": "种",
+          "chinese": "蜀葵",
+          "scientific": "Alcea rosea",
+          "status": "provided",
+          "displayText": "蜀葵 / Alcea rosea"
+        }
+      ],
+      "source": {
+        "provider": "POWO / WCVP",
+        "url": "https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:558713-1",
+        "record": "urn:lsid:ipni.org:names:558713-1",
+        "checked": "2026-12-18"
+      },
+      "taxonomyNote": "蜀葵也叫一丈红。邱园将旧资料里的 Althaea rosea 列为蜀葵（Alcea rosea L.）的异名。",
+      "videoPublishedDate": "2024-04-24",
+      "videoPublishedTime": "17:00:00",
+      "originalVideoTitles": [
+        "岑参笔下的蜀葵？花期一天，却可以开上半年的可食用植物？"
+      ],
+      "videoOtherVarieties": "",
+      "relatedPlants": [],
+      "videoPrimaryName": "蜀葵",
+      "acceptedTaxonRank": "species",
+      "additionalRanks": [],
+      "videoPublicationStatus": "published",
+      "videoPublishedTimezone": "Asia/Shanghai",
+      "video": "https://www.bilibili.com/video/BV1Wz421S77U/"
+    },
+    {
+      "id": "liatris-spicata",
+      "archiveId": "liatris-spicata",
+      "name": "蛇鞭菊",
+      "scientificName": "Liatris spicata (L.) Martyn",
+      "acceptedScientificName": "Liatris spicata (L.) Martyn",
+      "rank": "species",
+      "group": "被子植物",
+      "recordKind": "material-prepared",
+      "aliases": [],
+      "ranks": [
+        {
+          "rank": "kingdom",
+          "label": "界",
+          "chinese": "植物界",
+          "scientific": "Plantae",
+          "status": "provided",
+          "displayText": "植物界 / Plantae"
+        },
+        {
+          "rank": "phylum",
+          "label": "门",
+          "chinese": "链型植物门",
+          "scientific": "Streptophyta",
+          "status": "provided",
+          "displayText": "链型植物门 / Streptophyta"
+        },
+        {
+          "rank": "class",
+          "label": "纲",
+          "chinese": "木贼纲",
+          "scientific": "Equisetopsida",
+          "status": "provided",
+          "displayText": "木贼纲 / Equisetopsida"
+        },
+        {
+          "rank": "subclass",
+          "label": "亚纲",
+          "chinese": "木兰亚纲",
+          "scientific": "Magnoliidae",
+          "status": "provided",
+          "displayText": "木兰亚纲 / Magnoliidae"
+        },
+        {
+          "rank": "order",
+          "label": "目",
+          "chinese": "菊目",
+          "scientific": "Asterales",
+          "status": "provided",
+          "displayText": "菊目 / Asterales"
+        },
+        {
+          "rank": "family",
+          "label": "科",
+          "chinese": "菊科",
+          "scientific": "Asteraceae",
+          "status": "provided",
+          "displayText": "菊科 / Asteraceae"
+        },
+        {
+          "rank": "genus",
+          "label": "属",
+          "chinese": "蛇鞭菊属",
+          "scientific": "Liatris",
+          "status": "provided",
+          "displayText": "蛇鞭菊属 / Liatris"
+        },
+        {
+          "rank": "species",
+          "label": "种",
+          "chinese": "蛇鞭菊",
+          "scientific": "Liatris spicata",
+          "status": "provided",
+          "displayText": "蛇鞭菊 / Liatris spicata"
+        }
+      ],
+      "source": {
+        "provider": "POWO / WCVP",
+        "url": "https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:230634-1",
+        "record": "urn:lsid:ipni.org:names:230634-1",
+        "checked": "2026-12-18"
+      },
+      "taxonomyNote": "《深圳植物志》将蛇鞭菊的学名写作 Liatris spicata (L.) Willd.，本档案按邱园的记录采用 Liatris spicata (L.) Martyn。",
+      "videoPublishedDate": "2024-04-30",
+      "videoPublishedTime": "18:06:20",
+      "originalVideoTitles": [
+        "蛇鞭菊，一点也不像菊花，为什么偏偏是菊科家族的呢？"
+      ],
+      "videoOtherVarieties": "",
+      "relatedPlants": [],
+      "videoPrimaryName": "蛇鞭菊",
+      "acceptedTaxonRank": "species",
+      "additionalRanks": [],
+      "videoPublicationStatus": "published",
+      "videoPublishedTimezone": "Asia/Shanghai",
+      "video": "https://www.bilibili.com/video/BV1Kr421g73D/"
+    },
+    {
+      "id": "digitalis-purpurea",
+      "archiveId": "digitalis-purpurea",
+      "name": "毛地黄",
+      "scientificName": "Digitalis purpurea L.",
+      "acceptedScientificName": "Digitalis purpurea L.",
+      "rank": "species",
+      "group": "被子植物",
+      "recordKind": "material-prepared",
+      "aliases": [
+        "洋地黄"
+      ],
+      "ranks": [
+        {
+          "rank": "kingdom",
+          "label": "界",
+          "chinese": "植物界",
+          "scientific": "Plantae",
+          "status": "provided",
+          "displayText": "植物界 / Plantae"
+        },
+        {
+          "rank": "phylum",
+          "label": "门",
+          "chinese": "链型植物门",
+          "scientific": "Streptophyta",
+          "status": "provided",
+          "displayText": "链型植物门 / Streptophyta"
+        },
+        {
+          "rank": "class",
+          "label": "纲",
+          "chinese": "木贼纲",
+          "scientific": "Equisetopsida",
+          "status": "provided",
+          "displayText": "木贼纲 / Equisetopsida"
+        },
+        {
+          "rank": "subclass",
+          "label": "亚纲",
+          "chinese": "木兰亚纲",
+          "scientific": "Magnoliidae",
+          "status": "provided",
+          "displayText": "木兰亚纲 / Magnoliidae"
+        },
+        {
+          "rank": "order",
+          "label": "目",
+          "chinese": "唇形目",
+          "scientific": "Lamiales",
+          "status": "provided",
+          "displayText": "唇形目 / Lamiales"
+        },
+        {
+          "rank": "family",
+          "label": "科",
+          "chinese": "车前科",
+          "scientific": "Plantaginaceae",
+          "status": "provided",
+          "displayText": "车前科 / Plantaginaceae"
+        },
+        {
+          "rank": "genus",
+          "label": "属",
+          "chinese": "毛地黄属",
+          "scientific": "Digitalis",
+          "status": "provided",
+          "displayText": "毛地黄属 / Digitalis"
+        },
+        {
+          "rank": "species",
+          "label": "种",
+          "chinese": "毛地黄",
+          "scientific": "Digitalis purpurea",
+          "status": "provided",
+          "displayText": "毛地黄 / Digitalis purpurea"
+        }
+      ],
+      "source": {
+        "provider": "POWO / WCVP",
+        "url": "https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:802077-1",
+        "record": "urn:lsid:ipni.org:names:802077-1",
+        "checked": "2026-12-18"
+      },
+      "taxonomyNote": "毛地黄又叫洋地黄。旧资料常把毛地黄属列在玄参科，邱园现将它归入车前科。",
+      "videoPublishedDate": "2024-05-15",
+      "videoPublishedTime": "12:21:42",
+      "originalVideoTitles": [
+        "毛地黄，和地黄有什么关系？花园三剑客之一，主打一个好看"
+      ],
+      "videoOtherVarieties": "地黄 Rehmannia glutinosa",
+      "relatedPlants": [
+        {
+          "name": "地黄",
+          "scientific": "Rehmannia glutinosa",
+          "rank": "species",
+          "note": "视频里用地黄的叶子作比较。照片里这几片带着茸毛的叶子，长在毛地黄的花茎下方。",
+          "evidenceType": "manuscript-mention",
+          "source": {
+            "provider": "POWO / WCVP",
+            "url": "https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:808644-1",
+            "checked": "2026-12-18"
+          }
+        }
+      ],
+      "videoPrimaryName": "毛地黄",
+      "acceptedTaxonRank": "species",
+      "additionalRanks": [],
+      "videoPublicationStatus": "published",
+      "videoPublishedTimezone": "Asia/Shanghai",
+      "video": "https://www.bilibili.com/video/BV1zZ42147V8/"
+    },
+    {
+      "id": "diplopterygium-chinense",
+      "archiveId": "diplopterygium-chinense",
+      "name": "中华里白",
+      "scientificName": "Diplopterygium chinense (Rosenst.) De Vol",
+      "acceptedScientificName": "Diplopterygium chinense (Rosenst.) De Vol",
+      "rank": "species",
+      "group": "蕨类植物",
+      "recordKind": "material-prepared",
+      "aliases": [],
+      "ranks": [
+        {
+          "rank": "kingdom",
+          "label": "界",
+          "chinese": "植物界",
+          "scientific": "Plantae",
+          "status": "provided",
+          "displayText": "植物界 / Plantae"
+        },
+        {
+          "rank": "phylum",
+          "label": "门",
+          "chinese": "链型植物门",
+          "scientific": "Streptophyta",
+          "status": "provided",
+          "displayText": "链型植物门 / Streptophyta"
+        },
+        {
+          "rank": "class",
+          "label": "纲",
+          "chinese": "木贼纲",
+          "scientific": "Equisetopsida",
+          "status": "provided",
+          "displayText": "木贼纲 / Equisetopsida"
+        },
+        {
+          "rank": "subclass",
+          "label": "亚纲",
+          "chinese": "水龙骨亚纲",
+          "scientific": "Polypodiinae",
+          "status": "provided",
+          "displayText": "水龙骨亚纲 / Polypodiinae"
+        },
+        {
+          "rank": "order",
+          "label": "目",
+          "chinese": "里白目",
+          "scientific": "Gleicheniales",
+          "status": "provided",
+          "displayText": "里白目 / Gleicheniales"
+        },
+        {
+          "rank": "family",
+          "label": "科",
+          "chinese": "里白科",
+          "scientific": "Gleicheniaceae",
+          "status": "provided",
+          "displayText": "里白科 / Gleicheniaceae"
+        },
+        {
+          "rank": "genus",
+          "label": "属",
+          "chinese": "里白属",
+          "scientific": "Diplopterygium",
+          "status": "provided",
+          "displayText": "里白属 / Diplopterygium"
+        },
+        {
+          "rank": "species",
+          "label": "种",
+          "chinese": "中华里白",
+          "scientific": "Diplopterygium chinense",
+          "status": "provided",
+          "displayText": "中华里白 / Diplopterygium chinense"
+        }
+      ],
+      "source": {
+        "provider": "POWO / WCVP",
+        "url": "https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:17436010-1",
+        "record": "urn:lsid:ipni.org:names:17436010-1",
+        "checked": "2026-12-18"
+      },
+      "taxonomyNote": "中华里白和芒萁同属里白科。中华里白归在里白属，芒萁归在芒萁属。",
+      "videoPublishedDate": "2026-12-18",
+      "videoPublishedTime": "21:00:00",
+      "originalVideoTitles": [
+        "这种蕨喜欢画网格线、螺旋线，还喜欢写大大的“ Y ”字—中华里白"
+      ],
+      "videoOtherVarieties": "芒萁 Dicranopteris pedata (Houtt.) Nakaike",
+      "relatedPlants": [
+        {
+          "name": "芒萁",
+          "scientific": "Dicranopteris pedata (Houtt.) Nakaike",
+          "rank": "species",
+          "note": "看到分叉中间的芽，我就想起了芒萁。翻过叶子，再比一比它们叶背上的孢子囊群，像不像一朵朵小花？",
+          "evidenceType": "manuscript-mention",
+          "archiveId": "20261028-01",
+          "source": {
+            "url": "https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:17434920-1",
+            "provider": "POWO / WCVP",
+            "checked": "2026-11-04"
+          }
+        }
+      ],
+      "videoPrimaryName": "中华里白",
+      "acceptedTaxonRank": "species",
+      "additionalRanks": [],
+      "videoPublicationStatus": "published",
+      "videoPublishedTimezone": "Asia/Shanghai",
+      "video": "https://www.bilibili.com/video/BV1eUUhzDEbc/"
     }
   ]
 }
