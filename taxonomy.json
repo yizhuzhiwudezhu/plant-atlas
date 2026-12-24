@@ -1,6 +1,6 @@
 {
   "version": "7.0",
-  "total": 187,
+  "total": 188,
   "countUnit": "视频主对象档案",
   "taxa": [
     {
@@ -22584,6 +22584,121 @@
       "videoPublicationStatus": "published",
       "videoPublishedTimezone": "Asia/Shanghai",
       "video": "https://www.bilibili.com/video/BV1eUUhzDEbc/"
+    },
+    {
+      "id": "cibotium-barometz",
+      "archiveId": "cibotium-barometz",
+      "name": "金毛狗",
+      "scientificName": "Cibotium barometz (L.) J.Sm.",
+      "acceptedScientificName": "Cibotium barometz (L.) J.Sm.",
+      "rank": "species",
+      "group": "蕨类植物",
+      "recordKind": "material-prepared",
+      "aliases": [
+        "金毛狗蕨",
+        "金毛狗脊",
+        "狗脊"
+      ],
+      "ranks": [
+        {
+          "rank": "kingdom",
+          "label": "界",
+          "chinese": "植物界",
+          "scientific": "Plantae",
+          "status": "provided",
+          "displayText": "植物界 / Plantae"
+        },
+        {
+          "rank": "phylum",
+          "label": "门",
+          "chinese": "链型植物门",
+          "scientific": "Streptophyta",
+          "status": "provided",
+          "displayText": "链型植物门 / Streptophyta"
+        },
+        {
+          "rank": "class",
+          "label": "纲",
+          "chinese": "木贼纲",
+          "scientific": "Equisetopsida",
+          "status": "provided",
+          "displayText": "木贼纲 / Equisetopsida"
+        },
+        {
+          "rank": "subclass",
+          "label": "亚纲",
+          "chinese": "水龙骨亚纲",
+          "scientific": "Polypodiinae",
+          "status": "provided",
+          "displayText": "水龙骨亚纲 / Polypodiinae"
+        },
+        {
+          "rank": "order",
+          "label": "目",
+          "chinese": "桫椤目",
+          "scientific": "Cyatheales",
+          "status": "provided",
+          "displayText": "桫椤目 / Cyatheales"
+        },
+        {
+          "rank": "family",
+          "label": "科",
+          "chinese": "桫椤科",
+          "scientific": "Cyatheaceae",
+          "status": "provided",
+          "displayText": "桫椤科 / Cyatheaceae"
+        },
+        {
+          "rank": "genus",
+          "label": "属",
+          "chinese": "金毛狗属",
+          "scientific": "Cibotium",
+          "status": "provided",
+          "displayText": "金毛狗属 / Cibotium"
+        },
+        {
+          "rank": "species",
+          "label": "种",
+          "chinese": "金毛狗",
+          "scientific": "Cibotium barometz",
+          "status": "provided",
+          "displayText": "金毛狗 / Cibotium barometz"
+        }
+      ],
+      "source": {
+        "provider": "POWO / WCVP",
+        "url": "https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:1160435-2",
+        "record": "urn:lsid:ipni.org:names:1160435-2",
+        "checked": "2026-12-24"
+      },
+      "taxonomyNote": "视频里说的金毛狗科（Cibotiaceae），与《国家重点保护野生植物名录》的分科一致。图鉴的分类树按邱园的处理，将金毛狗属归入桫椤科（Cyatheaceae）。",
+      "videoPublishedDate": "2026-12-24",
+      "videoPublishedTime": "20:59:24",
+      "originalVideoTitles": [
+        "一株长得像狗的蕨类植物，李时珍在《本草纲目》也记载过它—狗脊也叫金毛狗"
+      ],
+      "videoOtherVarieties": "扇叶铁线蕨 Adiantum flabellulatum L.",
+      "relatedPlants": [
+        {
+          "name": "扇叶铁线蕨",
+          "scientific": "Adiantum flabellulatum L.",
+          "rank": "species",
+          "note": "再翻开扇叶铁线蕨的叶背，找找它把孢子囊群藏在哪儿了。",
+          "evidenceType": "manuscript-mention",
+          "archiveId": "adiantum-flabellulatum",
+          "source": {
+            "url": "https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:325040-2",
+            "provider": "POWO / WCVP",
+            "checked": "2026-11-11"
+          }
+        }
+      ],
+      "videoPrimaryName": "金毛狗",
+      "acceptedTaxonRank": "species",
+      "additionalRanks": [],
+      "videoPublicationStatus": "published",
+      "videoPublishedTimezone": "Asia/Shanghai",
+      "video": "https://www.bilibili.com/video/BV16BStz9EPn/"
     }
   ]
 }
